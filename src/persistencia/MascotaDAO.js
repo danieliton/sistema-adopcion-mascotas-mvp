@@ -9,7 +9,8 @@ const SELECT_CON_PUBLICADOR = `
          u.nombre_completo AS publicador_nombre,
          u.rol             AS publicador_rol,
          u.ubicacion       AS publicador_ubicacion,
-         u.whatsapp        AS publicador_whatsapp
+         u.whatsapp        AS publicador_whatsapp,
+         u.descripcion_publica AS publicador_descripcion
     FROM mascotas m
     JOIN usuarios u ON u.id_usuario = m.id_publicador`;
 

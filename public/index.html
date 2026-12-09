@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Adopta perros y gatos de refugios y rescatistas.">
+  <meta name="theme-color" content="#0f766e">
+  <title>Adopta un Amigo</title>
+  <link rel="icon" href="data:,">
+
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+        crossorigin="anonymous">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+        integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+"
+        crossorigin="anonymous">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <a class="visually-hidden-focusable salto-contenido" href="#contenido">Saltar al contenido</a>
+
+  <!-- ============================================================
+       Barra de navegacion (se completa desde js/navbar.js)
+       ============================================================ -->
+  <nav class="navbar navbar-expand-md navbar-dark barra-principal sticky-top" aria-label="Navegación principal">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="#catalogo">
+        <i class="bi bi-house-heart-fill" aria-hidden="true"></i>
+        <span>Adopta un Amigo</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
+              aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menu-principal">
+        <ul class="navbar-nav me-auto mb-2 mb-md-0" id="nav-pestanas"></ul>
+        <div class="d-flex flex-column flex-md-row align-items-md-center gap-2 pb-2 pb-md-0" id="nav-sesion"></div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="contenido" class="container py-3 py-md-4">
+
+    <!-- ==========================================================
+         Vista: Catalogo principal (CUS-01.1)
+         ========================================================== -->
+    <section id="vista-catalogo" class="vista" aria-labelledby="titulo-catalogo">
+      <header class="mb-3">
+        <h1 id="titulo-catalogo" class="h3 mb-1">Encuentra a tu nuevo compañero</h1>
+        <p class="text-body-secondary mb-0">Perros y gatos de refugios y rescatistas que buscan un hogar.</p>
+      </header>
+
+      <form id="form-filtros" class="panel-filtros card card-body mb-3" role="search" aria-label="Filtros del catálogo">
+        <div class="row g-2 align-items-end">
+          <div class="col-6 col-lg">
+            <label for="filtro-especie" class="form-label small fw-semibold mb-1">Especie / Raza</label>
+            <select id="filtro-especie" name="especie_raza" class="form-select form-select-sm" disabled>
+              <option value="">Cargando...</option>
+            </select>
+          </div>
+          <div class="col-6 col-lg">
+            <label for="filtro-edad" class="form-label small fw-semibold mb-1">Edad</label>
+            <select id="filtro-edad" name="edad" class="form-select form-select-sm" disabled>
+              <option value="">Cargando...</option>
+            </select>
+          </div>
+          <div class="col-6 col-lg">
+            <label for="filtro-tamano" class="form-label small fw-semibold mb-1">Tamaño</label>
+            <select id="filtro-tamano" name="tamano" class="form-select form-select-sm" disabled>
+              <option value="">Cargando...</option>
+            </select>
+          </div>
+          <div class="col-6 col-lg">
+            <label for="filtro-condiciones" class="form-label small fw-semibold mb-1">Condiciones especiales</label>
+            <select id="filtro-condiciones" name="tiene_condiciones_especiales" class="form-select form-select-sm">
+              <option value="">Todas</option>
+              <option value="true">Con condiciones</option>
+              <option value="false">Sin condiciones</option>
+            </select>
+          </div>
+          <div class="col-12 col-lg-auto">
+            <button type="reset" id="btn-limpiar-filtros" class="btn btn-outline-secondary btn-sm w-100">
+              <i class="bi bi-x-circle" aria-hidden="true"></i> Limpiar filtros
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <p id="estado-catalogo" class="small text-body-secondary mb-2" role="status" aria-live="polite"></p>
+      <div id="grid-mascotas" class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-3"></div>
+    </section>
+
+    <!-- ==========================================================
+         Vista: Mis Solicitudes (Adoptante)
+         ========================================================== -->
+    <section id="vista-mis-solicitudes" class="vista d-none" aria-labelledby="titulo-mis-solicitudes">
+      <header class="mb-3">
+        <h1 id="titulo-mis-solicitudes" class="h3 mb-1">Mis Solicitudes</h1>
+        <p class="text-body-secondary mb-0">Seguimiento de tus solicitudes de adopción.</p>
+      </header>
+      <div id="lista-mis-solicitudes" class="vstack gap-3" aria-live="polite"></div>
+    </section>
+
+    <!-- ==========================================================
+         Vista: Panel Publicador (Refugio / Rescatista)
+         ========================================================== -->
+    <section id="vista-panel" class="vista d-none" aria-labelledby="titulo-panel">
+      <header class="mb-3">
+        <h1 id="titulo-panel" class="h3 mb-1">Panel Publicador</h1>
+        <p class="text-body-secondary mb-0">Solicitudes recibidas para tus mascotas publicadas.</p>
+      </header>
+      <div id="lista-panel" class="vstack gap-3" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="pie py-3 mt-auto">
+    <div class="container small text-body-secondary text-center">
+      Sistema de Adopción de Mascotas &middot; MVP
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       Modal: Ficha de mascota
+       ============================================================ -->
+  <div class="modal fade" id="modal-ficha" tabindex="-1" aria-labelledby="ficha-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="ficha-titulo">Ficha de la mascota</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="ficha-contenido"></div>
+        <div class="modal-footer flex-column flex-sm-row align-items-stretch">
+          <div id="ficha-aviso" class="small me-sm-auto align-self-center" role="status"></div>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+          <button type="button" class="btn btn-primary" id="btn-solicitar" disabled>
+            <i class="bi bi-heart" aria-hidden="true"></i> Solicitar Adopción
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       Modal: Solicitud de adopcion
+       ============================================================ -->
+  <div class="modal fade" id="modal-solicitud" tabindex="-1" aria-labelledby="solicitud-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+      <form class="modal-content" id="form-solicitud" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="solicitud-titulo">Solicitar adopción</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div id="solicitud-error" class="alert alert-danger d-none" role="alert"></div>
+          <div id="solicitud-campos"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-enviar-solicitud">Enviar solicitud</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       Modal: Inicio de sesion
+       ============================================================ -->
+  <div class="modal fade" id="modal-login" tabindex="-1" aria-labelledby="login-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="login-titulo">Iniciar Sesión</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div id="login-info" class="alert alert-info d-none" role="status"></div>
+          <div id="login-error" class="alert alert-danger d-none" role="alert"></div>
+
+          <form id="form-login" novalidate>
+            <div class="mb-3">
+              <label for="login-correo" class="form-label">Correo electrónico</label>
+              <input type="email" class="form-control" id="login-correo" name="correo"
+                     autocomplete="username" required>
+              <div class="invalid-feedback">Ingresa un correo válido.</div>
+            </div>
+            <div class="mb-3">
+              <label for="login-password" class="form-label">Contraseña</label>
+              <input type="password" class="form-control" id="login-password" name="password"
+                     autocomplete="current-password" required>
+              <div class="invalid-feedback">Ingresa tu contraseña.</div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100" id="btn-login">Ingresar</button>
+          </form>
+
+          <p class="text-center small mt-3 mb-0">
+            ¿No tienes cuenta?
+            <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="btn-ir-registro">Regístrate</button>
+          </p>
+
+          <section class="acceso-rapido mt-4" aria-labelledby="titulo-acceso-rapido">
+            <h3 class="h6 mb-1" id="titulo-acceso-rapido">Acceso rápido para pruebas</h3>
+            <p class="small text-body-secondary mb-2">Un clic para ingresar con usuarios de ejemplo (clave <code>password</code>).</p>
+            <div class="list-group" id="lista-acceso-rapido"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       Modal: Registro
+       ============================================================ -->
+  <div class="modal fade" id="modal-registro" tabindex="-1" aria-labelledby="registro-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+      <form class="modal-content" id="form-registro" novalidate>
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="registro-titulo">Crear cuenta</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <div id="registro-error" class="alert alert-danger d-none" role="alert"></div>
+
+          <fieldset class="mb-4">
+            <legend class="h6">Tipo de cuenta</legend>
+            <div class="btn-group w-100 selector-rol" role="group" aria-label="Rol">
+              <input type="radio" class="btn-check" name="rol" id="rol-adoptante" value="Adoptante" checked>
+              <label class="btn btn-outline-primary" for="rol-adoptante">Adoptante</label>
+              <input type="radio" class="btn-check" name="rol" id="rol-refugio" value="Refugio">
+              <label class="btn btn-outline-primary" for="rol-refugio">Refugio</label>
+              <input type="radio" class="btn-check" name="rol" id="rol-rescatista" value="Rescatista">
+              <label class="btn btn-outline-primary" for="rol-rescatista">Rescatista</label>
+            </div>
+            <p class="form-text mb-0" id="rol-descripcion"></p>
+          </fieldset>
+
+          <fieldset class="mb-4">
+            <legend class="h6">Datos de la cuenta</legend>
+            <div class="row g-3">
+              <div class="col-12">
+                <label for="reg-nombre" class="form-label" id="reg-nombre-label">Nombre completo</label>
+                <input type="text" class="form-control" id="reg-nombre" name="nombre_completo"
+                       maxlength="150" autocomplete="name" required>
+                <div class="invalid-feedback">Este campo es obligatorio.</div>
+              </div>
+              <div class="col-12 col-md-6">
+                <label for="reg-correo" class="form-label">Correo electrónico</label>
+                <input type="email" class="form-control" id="reg-correo" name="correo"
+                       maxlength="150" autocomplete="email" required>
+                <div class="invalid-feedback">Ingresa un correo válido.</div>
+              </div>
+              <div class="col-12 col-md-6">
+                <label for="reg-password" class="form-label">Contraseña</label>
+                <input type="password" class="form-control" id="reg-password" name="password"
+                       minlength="8" maxlength="72" autocomplete="new-password" required>
+                <div class="invalid-feedback">Mínimo 8 caracteres.</div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="mb-4">
+            <legend class="h6">Información de perfil</legend>
+            <div class="row g-3">
+              <div class="col-6 col-md-3" data-campo="edad">
+                <label for="reg-edad" class="form-label">Edad</label>
+                <input type="number" class="form-control" id="reg-edad" name="edad" min="18" max="120" inputmode="numeric">
+                <div class="invalid-feedback">Debes ser mayor de 18 años.</div>
+              </div>
+              <div class="col-6 col-md-4" data-campo="cedula">
+                <label for="reg-cedula" class="form-label" id="reg-cedula-label">Cédula</label>
+                <input type="text" class="form-control" id="reg-cedula" name="cedula" maxlength="20">
+              </div>
+              <div class="col-12 col-md-5" data-campo="whatsapp">
+                <label for="reg-whatsapp" class="form-label" id="reg-whatsapp-label">WhatsApp</label>
+                <input type="tel" class="form-control" id="reg-whatsapp" name="whatsapp" maxlength="20"
+                       placeholder="+57 300 123 4567" pattern="\+?[0-9][0-9\s\-]{6,18}" inputmode="tel" autocomplete="tel">
+                <div class="invalid-feedback">Ingresa un número de WhatsApp válido.</div>
+              </div>
+              <div class="col-12">
+                <label for="reg-ubicacion" class="form-label">Ubicación</label>
+                <input type="text" class="form-control" id="reg-ubicacion" name="ubicacion" maxlength="150"
+                       placeholder="Ciudad, Departamento">
+              </div>
+              <div class="col-12">
+                <label for="reg-descripcion" class="form-label">Descripción pública</label>
+                <textarea class="form-control" id="reg-descripcion" name="descripcion_publica" rows="2" maxlength="2000"
+                          aria-describedby="reg-descripcion-ayuda"></textarea>
+                <div class="form-text" id="reg-descripcion-ayuda">Visible en tu perfil público. No incluyas datos confidenciales.</div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="mb-4">
+            <legend class="h6">Documentos <span class="fw-normal text-body-secondary small">(opcionales, máx. 5 MB: PDF, PNG o JPG)</span></legend>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                <label for="reg-doc-cedula" class="form-label" id="reg-doc-cedula-label">Documento de identidad</label>
+                <input type="file" class="form-control" id="reg-doc-cedula" name="doc_cedula" accept=".pdf,.png,.jpg,.jpeg">
+                <div class="invalid-feedback" id="reg-doc-cedula-error"></div>
+              </div>
+              <div class="col-12 col-md-6">
+                <label for="reg-doc-adicional" class="form-label" id="reg-doc-adicional-label">Documento adicional</label>
+                <input type="file" class="form-control" id="reg-doc-adicional" name="doc_adicional" accept=".pdf,.png,.jpg,.jpeg">
+                <div class="invalid-feedback" id="reg-doc-adicional-error"></div>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="mb-3">
+            <legend class="h6">Preguntas de compromiso</legend>
+            <div class="row g-3" id="reg-compromiso"></div>
+          </fieldset>
+
+          <div id="reg-estado-requisitos" class="alert mb-0" role="status" aria-live="polite"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-link me-auto px-0" id="btn-ir-login">Ya tengo cuenta</button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-registrar">Crear cuenta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Avisos (toasts) -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="contenedor-avisos" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+          integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+          crossorigin="anonymous"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -25,6 +25,7 @@ class Mascota {
         nombreCompleto: datos.publicador_nombre,
         rol: datos.publicador_rol,
         ubicacion: datos.publicador_ubicacion ?? null,
+        descripcionPublica: datos.publicador_descripcion ?? null,
         ...(datos.publicador_rol === 'Rescatista' ? { whatsapp: datos.publicador_whatsapp } : {}),
       };
     }
