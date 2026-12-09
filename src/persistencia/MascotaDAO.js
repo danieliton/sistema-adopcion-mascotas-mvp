@@ -9,7 +9,8 @@ const SELECT_CON_PUBLICADOR = `
          u.nombre_completo AS publicador_nombre,
          u.rol             AS publicador_rol,
          u.ubicacion       AS publicador_ubicacion,
-         u.whatsapp        AS publicador_whatsapp
+         u.whatsapp        AS publicador_whatsapp,
+         u.descripcion_publica AS publicador_descripcion
     FROM mascotas m
     JOIN usuarios u ON u.id_usuario = m.id_publicador`;
 
@@ -46,6 +47,28 @@ class MascotaDAO {
       [idMascota]
     );
     return Mascota.desdeFila(filas[0]);
+  }
+
+  /** Inserta una mascota (columnas en snake_case) y devuelve su id. */
+  static async crear(datos, conn = pool) {
+    const [res] = await conn.execute(
+      `INSERT INTO mascotas
+         (id_publicador, nombre, especie_raza, edad, tamano, tiene_condiciones_especiales,
+          detalle_condiciones_especiales, descripcion, foto_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        datos.id_publicador,
+        datos.nombre,
+        datos.especie_raza,
+        datos.edad,
+        datos.tamano,
+        datos.tiene_condiciones_especiales ? 1 : 0,
+        datos.detalle_condiciones_especiales ?? null,
+        datos.descripcion ?? null,
+        datos.foto_url,
+      ]
+    );
+    return res.insertId;
   }
 
   /** Lee la mascota bloqueando su fila hasta el fin de la transaccion. */

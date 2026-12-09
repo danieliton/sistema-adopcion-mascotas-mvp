@@ -1,0 +1,324 @@
+/* ==========================================================================
+   Adopta un Amigo - Estilos (Mobile-First, sobre Bootstrap 5.3)
+   ========================================================================== */
+
+/* ---------- Tokens de diseno ---------- */
+:root {
+  --color-marca: #0f766e;
+  --color-marca-oscuro: #115e59;
+  --color-marca-suave: #ccfbf1;
+  --color-acento: #b45309;
+  --color-acento-suave: #fef3c7;
+  --color-fondo: #f6f7f6;
+  --radio: 0.75rem;
+  --sombra-suave: 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.06);
+  --sombra-elevada: 0 4px 12px rgba(15, 23, 42, 0.10), 0 12px 28px rgba(15, 23, 42, 0.08);
+
+  /* Integracion con Bootstrap */
+  --bs-primary: var(--color-marca);
+  --bs-primary-rgb: 15, 118, 110;
+  --bs-link-color: var(--color-marca);
+  --bs-link-color-rgb: 15, 118, 110;
+  --bs-link-hover-color: var(--color-marca-oscuro);
+  --bs-link-hover-color-rgb: 17, 94, 89;
+  --bs-border-radius: 0.5rem;
+  --bs-body-bg: var(--color-fondo);
+}
+
+/* ---------- Base ---------- */
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--color-fondo);
+}
+
+.salto-contenido {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1100;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border-radius: var(--bs-border-radius);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(15, 118, 110, 0.45);
+  outline-offset: 2px;
+}
+
+/* ---------- Botones de marca ---------- */
+.btn-primary {
+  --bs-btn-bg: var(--color-marca);
+  --bs-btn-border-color: var(--color-marca);
+  --bs-btn-hover-bg: var(--color-marca-oscuro);
+  --bs-btn-hover-border-color: var(--color-marca-oscuro);
+  --bs-btn-active-bg: var(--color-marca-oscuro);
+  --bs-btn-active-border-color: var(--color-marca-oscuro);
+  --bs-btn-disabled-bg: var(--color-marca);
+  --bs-btn-disabled-border-color: var(--color-marca);
+  --bs-btn-focus-shadow-rgb: 15, 118, 110;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--color-marca);
+  --bs-btn-border-color: var(--color-marca);
+  --bs-btn-hover-bg: var(--color-marca);
+  --bs-btn-hover-border-color: var(--color-marca);
+  --bs-btn-active-bg: var(--color-marca);
+  --bs-btn-active-border-color: var(--color-marca);
+  --bs-btn-focus-shadow-rgb: 15, 118, 110;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #5eead4;
+  box-shadow: 0 0 0 0.25rem rgba(15, 118, 110, 0.2);
+}
+
+/* ---------- Barra de navegacion ---------- */
+.barra-principal {
+  background-color: var(--color-marca);
+  box-shadow: var(--sombra-suave);
+}
+
+.barra-principal .navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.barra-principal .nav-link {
+  border-radius: var(--bs-border-radius);
+  padding-inline: 0.75rem;
+}
+
+.barra-principal .nav-link.active {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.usuario-sesion {
+  color: #fff;
+  font-size: 0.925rem;
+  line-height: 1.2;
+}
+
+.usuario-sesion__nombre {
+  max-width: 14rem;
+}
+
+.etiqueta-rol {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.etiqueta-rol--adoptante  { background-color: #e0f2fe; color: #075985; }
+.etiqueta-rol--refugio    { background-color: #ede9fe; color: #5b21b6; }
+.etiqueta-rol--rescatista { background-color: #fef3c7; color: #92400e; }
+
+/* ---------- Filtros ---------- */
+.panel-filtros {
+  border: 0;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-suave);
+}
+
+/* ---------- Tarjetas de mascota ---------- */
+.tarjeta-mascota {
+  border: 0;
+  border-radius: var(--radio);
+  overflow: hidden;
+  box-shadow: var(--sombra-suave);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.tarjeta-mascota:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-elevada);
+}
+
+.tarjeta-mascota__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background-color: #e2e8f0;
+}
+
+.tarjeta-mascota__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tarjeta-mascota__titulo {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.15rem;
+}
+
+.dato-chip {
+  background-color: var(--color-marca-suave);
+  color: var(--color-marca-oscuro);
+  font-weight: 500;
+}
+
+/* Insignia de condiciones especiales: visible sobre la foto */
+.insignia-condiciones {
+  background-color: var(--color-acento-suave);
+  color: var(--color-acento);
+  border: 1px solid #fcd34d;
+  font-weight: 600;
+}
+
+.tarjeta-mascota__media .insignia-condiciones {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  box-shadow: var(--sombra-suave);
+}
+
+.insignia-estado {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+
+/* ---------- Ficha de mascota ---------- */
+.ficha__foto {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: var(--radio);
+  background-color: #e2e8f0;
+}
+
+.ficha__datos dt {
+  font-weight: 500;
+  color: var(--bs-secondary-color);
+  font-size: 0.875rem;
+}
+
+.ficha__datos dd {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.aviso-condiciones {
+  background-color: var(--color-acento-suave);
+  border-left: 4px solid var(--color-acento);
+  border-radius: var(--bs-border-radius);
+  padding: 0.75rem 1rem;
+}
+
+.tarjeta-publicador {
+  background-color: #fff;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--radio);
+  padding: 1rem;
+}
+
+/* ---------- Estado vacio / carga ---------- */
+.estado-vacio {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--bs-secondary-color);
+}
+
+.estado-vacio .bi {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #94a3b8;
+}
+
+.esqueleto {
+  border-radius: var(--radio);
+  background: linear-gradient(90deg, #e9ecef 25%, #f1f3f5 37%, #e9ecef 63%);
+  background-size: 400% 100%;
+  animation: esqueleto-brillo 1.4s ease infinite;
+  min-height: 18rem;
+}
+
+@keyframes esqueleto-brillo {
+  0%   { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* ---------- Solicitudes ---------- */
+.tarjeta-solicitud {
+  border: 0;
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-suave);
+}
+
+.min-w-0 {
+  min-width: 0;
+}
+
+.tarjeta-solicitud__foto {
+  width: 4rem;
+  height: 4rem;
+  object-fit: cover;
+  border-radius: var(--bs-border-radius);
+  flex-shrink: 0;
+  background-color: #e2e8f0;
+}
+
+.alerta-rf04 {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+  font-weight: 600;
+}
+
+/* ---------- Acceso rapido ---------- */
+.acceso-rapido {
+  border-top: 1px dashed var(--bs-border-color);
+  padding-top: 1rem;
+}
+
+.acceso-rapido .list-group-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+/* ---------- Registro ---------- */
+.selector-rol .btn {
+  font-size: 0.9rem;
+}
+
+/* ---------- Pie ---------- */
+.pie {
+  background-color: #fff;
+  border-top: 1px solid var(--bs-border-color);
+}
+
+/* ---------- Tablet / escritorio ---------- */
+@media (min-width: 768px) {
+  .usuario-sesion {
+    text-align: right;
+  }
+
+  .tarjeta-solicitud__foto {
+    width: 5rem;
+    height: 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-mascota,
+  .esqueleto {
+    transition: none;
+    animation: none;
+  }
+
+  .tarjeta-mascota:hover {
+    transform: none;
+  }
+}

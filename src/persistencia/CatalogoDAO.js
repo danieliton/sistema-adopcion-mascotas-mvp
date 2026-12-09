@@ -30,11 +30,14 @@ class CatalogoDAO {
 
   /**
    * Registra una opcion nueva (agregada por un Refugio/Rescatista al publicar).
-   * Idempotente: si el valor ya existe no falla.
+   * Idempotente: si el valor ya existe (incluso insertado en paralelo por otra
+   * transaccion) no falla y devuelve la fila existente, que puede ser de otra categoria.
+   * La comparacion usa la collation de la tabla (no distingue mayusculas ni tildes).
    */
   static async agregarSiNoExiste(categoria, valor, conn = pool) {
     await conn.execute(
-      'INSERT IGNORE INTO catalogos_filtros (categoria, valor) VALUES (?, ?)',
+      `INSERT INTO catalogos_filtros (categoria, valor) VALUES (?, ?)
+       ON DUPLICATE KEY UPDATE valor = valor`,
       [categoria, valor]
     );
     return CatalogoDAO.buscarPorValor(valor, conn);
