@@ -79,7 +79,13 @@ export const api = {
   catalogos: () => peticion('/catalogos'),
   mascotas: (filtros) => peticion('/mascotas', { parametros: filtros }),
   mascota: (id) => peticion(`/mascotas/${encodeURIComponent(id)}`),
+  publicarMascota: (formData) => peticion('/mascotas', { metodo: 'POST', cuerpo: formData }),
 
   crearSolicitud: (datos) => peticion('/solicitudes', { metodo: 'POST', cuerpo: datos }),
   solicitudes: () => peticion('/solicitudes'),
+  cambiarEstadoSolicitud: (id, datos) =>
+    peticion(`/solicitudes/${encodeURIComponent(id)}/estado`, { metodo: 'PATCH', cuerpo: datos }),
+
+  formulariosMios: () => peticion('/formularios/mios'),
+  crearFormulario: (datos) => peticion('/formularios', { metodo: 'POST', cuerpo: datos }),
 };

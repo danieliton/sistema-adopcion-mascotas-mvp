@@ -17,7 +17,9 @@ const SELECT_DETALLE = `
          a.edad                   AS adoptante_edad,
          a.ubicacion              AS adoptante_ubicacion,
          a.whatsapp               AS adoptante_whatsapp,
-         a.historial_devoluciones AS adoptante_historial_devoluciones
+         a.historial_devoluciones AS adoptante_historial_devoluciones,
+         a.doc_cedula_url         AS adoptante_doc_cedula_url,
+         a.doc_adicional_url      AS adoptante_doc_adicional_url
     FROM solicitudes_adopcion s
     JOIN mascotas m ON m.id_mascota = s.id_mascota
     JOIN usuarios a ON a.id_usuario = s.id_adoptante`;

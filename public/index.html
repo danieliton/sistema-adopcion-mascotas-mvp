@@ -109,9 +109,155 @@
     <section id="vista-panel" class="vista d-none" aria-labelledby="titulo-panel">
       <header class="mb-3">
         <h1 id="titulo-panel" class="h3 mb-1">Panel Publicador</h1>
-        <p class="text-body-secondary mb-0">Solicitudes recibidas para tus mascotas publicadas.</p>
+        <p class="text-body-secondary mb-0">Evalúa solicitudes, publica mascotas y administra tus formularios.</p>
       </header>
-      <div id="lista-panel" class="vstack gap-3" aria-live="polite"></div>
+
+      <ul class="nav nav-pills sub-pestanas mb-3" id="panel-subpestanas" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-link active" role="tab" data-subvista="solicitudes"
+                  aria-controls="panel-solicitudes" aria-selected="true">
+            <i class="bi bi-inbox me-1" aria-hidden="true"></i>Solicitudes Recibidas
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button type="button" class="nav-link" role="tab" data-subvista="publicar"
+                  aria-controls="panel-publicar" aria-selected="false">
+            <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Publicar Mascota
+          </button>
+        </li>
+        <li class="nav-item d-none" role="presentation" id="subpestana-formularios">
+          <button type="button" class="nav-link" role="tab" data-subvista="formularios"
+                  aria-controls="panel-formularios" aria-selected="false">
+            <i class="bi bi-ui-checks me-1" aria-hidden="true"></i>Mis Formularios
+          </button>
+        </li>
+      </ul>
+
+      <!-- Sub-vista: Solicitudes recibidas (CUS-01.4) -->
+      <div id="panel-solicitudes" class="subvista" role="tabpanel">
+        <div id="lista-panel" class="vstack gap-3" aria-live="polite"></div>
+      </div>
+
+      <!-- Sub-vista: Publicar mascota (CUS-01.3) -->
+      <div id="panel-publicar" class="subvista d-none" role="tabpanel">
+        <form id="form-publicar" class="card card-body panel-tarjeta" novalidate>
+          <div id="publicar-error" class="alert alert-danger d-none" role="alert"></div>
+          <div class="row g-3">
+            <div class="col-12">
+              <label for="pub-nombre" class="form-label">Nombre de la mascota <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="pub-nombre" name="nombre" maxlength="150" required
+                     placeholder="Ej. Toby - Beagle adulto">
+              <div class="invalid-feedback">Escribe el nombre de la mascota.</div>
+            </div>
+            <div class="col-12 col-md-4">
+              <label for="pub-especie" class="form-label">Especie / Raza <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="pub-especie" name="especie_raza" list="lista-especie"
+                     maxlength="100" required autocomplete="off" placeholder="Elige o escribe una nueva">
+              <datalist id="lista-especie"></datalist>
+              <div class="invalid-feedback">Indica la especie o raza.</div>
+            </div>
+            <div class="col-6 col-md-4">
+              <label for="pub-edad" class="form-label">Edad <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="pub-edad" name="edad" list="lista-edad"
+                     maxlength="100" required autocomplete="off" placeholder="Elige o escribe">
+              <datalist id="lista-edad"></datalist>
+              <div class="invalid-feedback">Indica la edad.</div>
+            </div>
+            <div class="col-6 col-md-4">
+              <label for="pub-tamano" class="form-label">Tamaño <span class="text-danger">*</span></label>
+              <input type="text" class="form-control" id="pub-tamano" name="tamano" list="lista-tamano"
+                     maxlength="100" required autocomplete="off" placeholder="Elige o escribe">
+              <datalist id="lista-tamano"></datalist>
+              <div class="invalid-feedback">Indica el tamaño.</div>
+            </div>
+            <div class="col-12">
+              <p class="form-text mt-0 mb-0" id="pub-ayuda-catalogo">
+                Puedes elegir una opción existente o escribir una nueva; las opciones nuevas se agregan a los filtros del catálogo.
+              </p>
+            </div>
+            <div class="col-12">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="pub-condiciones"
+                       name="tiene_condiciones_especiales" aria-controls="pub-detalle-grupo">
+                <label class="form-check-label" for="pub-condiciones">Tiene condiciones especiales</label>
+              </div>
+            </div>
+            <div class="col-12 d-none" id="pub-detalle-grupo">
+              <label for="pub-detalle" class="form-label">Detalle de las condiciones especiales <span class="text-danger">*</span></label>
+              <textarea class="form-control" id="pub-detalle" name="detalle_condiciones_especiales" rows="2" maxlength="2000"
+                        placeholder="Ej. Requiere medicación diaria, dieta especial, movilidad reducida..."></textarea>
+              <div class="invalid-feedback">Describe las condiciones especiales.</div>
+            </div>
+            <div class="col-12">
+              <label for="pub-descripcion" class="form-label">Descripción general</label>
+              <textarea class="form-control" id="pub-descripcion" name="descripcion" rows="3" maxlength="5000"
+                        placeholder="Carácter, rutina, convivencia con niños u otras mascotas..."></textarea>
+            </div>
+            <div class="col-12 col-md-7">
+              <label for="pub-foto" class="form-label">Foto <span class="text-danger">*</span></label>
+              <input type="file" class="form-control" id="pub-foto" name="foto" accept=".jpg,.jpeg,.png,.webp" required
+                     aria-describedby="pub-foto-ayuda">
+              <div class="form-text" id="pub-foto-ayuda">JPG, PNG o WEBP. Máximo 5 MB.</div>
+              <div class="invalid-feedback" id="pub-foto-error">Selecciona una foto.</div>
+            </div>
+            <div class="col-12 col-md-5">
+              <img id="pub-foto-vista" class="vista-previa-foto d-none" alt="Vista previa de la foto seleccionada">
+            </div>
+          </div>
+          <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4">
+            <button type="reset" class="btn btn-outline-secondary">Limpiar</button>
+            <button type="submit" class="btn btn-primary" id="btn-publicar">
+              <i class="bi bi-upload me-1" aria-hidden="true"></i>Publicar mascota
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Sub-vista: Mis formularios (solo Refugio) -->
+      <div id="panel-formularios" class="subvista d-none" role="tabpanel">
+        <div class="row g-3">
+          <div class="col-12 col-lg-5 order-lg-2">
+            <form id="form-formulario" class="card card-body panel-tarjeta" novalidate>
+              <h2 class="h6 mb-3">Nuevo formulario</h2>
+              <div id="formulario-error" class="alert alert-danger d-none" role="alert"></div>
+
+              <fieldset class="mb-3">
+                <legend class="form-label fw-semibold small mb-1">Aplica a</legend>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="alcance" id="alcance-general" value="general" checked>
+                  <label class="form-check-label" for="alcance-general">General (todas mis mascotas)</label>
+                </div>
+                <div class="form-check">
+                  <input class="form-check-input" type="radio" name="alcance" id="alcance-mascota" value="mascota">
+                  <label class="form-check-label" for="alcance-mascota">Una mascota específica</label>
+                </div>
+              </fieldset>
+
+              <div class="mb-3 d-none" id="form-mascota-grupo">
+                <label for="form-mascota" class="form-label small fw-semibold">Mascota</label>
+                <select class="form-select" id="form-mascota">
+                  <option value="">Selecciona una mascota disponible</option>
+                </select>
+                <div class="invalid-feedback">Selecciona una de tus mascotas.</div>
+              </div>
+
+              <div class="mb-2">
+                <span class="form-label small fw-semibold d-block mb-1">Preguntas abiertas</span>
+                <ol class="lista-preguntas vstack gap-2 ps-0 mb-2" id="form-preguntas"></ol>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="btn-agregar-pregunta">
+                  <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Agregar pregunta
+                </button>
+              </div>
+
+              <p class="form-text">Si creas otro formulario para el mismo alcance, el más reciente reemplaza al anterior.</p>
+              <button type="submit" class="btn btn-primary w-100" id="btn-guardar-formulario">Guardar formulario</button>
+            </form>
+          </div>
+          <div class="col-12 col-lg-7 order-lg-1">
+            <div id="lista-formularios" class="vstack gap-3" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -321,6 +467,25 @@
           <button type="submit" class="btn btn-primary" id="btn-registrar">Crear cuenta</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       Modal: Confirmacion generica (js/ui.js -> confirmar)
+       ============================================================ -->
+  <div class="modal fade" id="modal-confirmar" tabindex="-1" aria-labelledby="confirmar-titulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title h5" id="confirmar-titulo">Confirmar</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body" id="confirmar-mensaje"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="confirmar-aceptar">Confirmar</button>
+        </div>
+      </div>
     </div>
   </div>
 

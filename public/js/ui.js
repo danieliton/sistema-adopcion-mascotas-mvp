@@ -90,6 +90,46 @@ export function cambiarModal(desde, hacia, alAbrir) {
   modal(desde).hide();
 }
 
+/**
+ * Modal de confirmacion. Devuelve una promesa que resuelve true si se confirma.
+ * `mensajeHtml` se inserta como HTML: quien llama debe escapar los datos variables.
+ */
+export function confirmar({ titulo, mensajeHtml, textoBoton = 'Confirmar', claseBoton = 'btn-primary' }) {
+  const el = document.getElementById('modal-confirmar');
+  const boton = document.getElementById('confirmar-aceptar');
+  document.getElementById('confirmar-titulo').textContent = titulo;
+  document.getElementById('confirmar-mensaje').innerHTML = mensajeHtml;
+  boton.textContent = textoBoton;
+  boton.className = `btn ${claseBoton}`;
+
+  return new Promise((resolver) => {
+    let aceptado = false;
+    const alAceptar = () => {
+      aceptado = true;
+      ocultarModal('modal-confirmar');
+    };
+    boton.addEventListener('click', alAceptar, { once: true });
+    el.addEventListener('hidden.bs.modal', () => {
+      boton.removeEventListener('click', alAceptar);
+      resolver(aceptado);
+    }, { once: true });
+    modal('modal-confirmar').show();
+  });
+}
+
+/** Enlace wa.me a partir de un numero (solo digitos; los numeros de 10 digitos se asumen de Colombia). */
+export function urlWhatsapp(numero, mensaje = '') {
+  let digitos = String(numero ?? '').replace(/\D/g, '');
+  if (digitos.length < 7) return null;
+  if (digitos.length === 10) digitos = `57${digitos}`;
+  return `https://wa.me/${digitos}${mensaje ? `?text=${encodeURIComponent(mensaje)}` : ''}`;
+}
+
+/** Solo permite documentos servidos por la propia aplicacion. */
+export function urlDocumento(url) {
+  return typeof url === 'string' && /^\/(uploads|mockups)\/[\w.-]+$/.test(url) ? url : null;
+}
+
 /** Muestra u oculta un mensaje dentro de un contenedor de alerta. */
 export function mostrarMensaje(el, mensaje) {
   el.textContent = mensaje ?? '';

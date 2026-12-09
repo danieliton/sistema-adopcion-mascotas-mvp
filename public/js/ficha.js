@@ -5,7 +5,7 @@ import { api } from './api.js';
 import { obtenerUsuario } from './sesion.js';
 import {
   escapar, urlImagen, activarRespaldoImagenes, modal, ocultarModal, cambiarModal, avisar,
-  mostrarMensaje, botonCargando, insigniaEstado, etiquetaRol, estadoVacio,
+  mostrarMensaje, botonCargando, insigniaEstado, etiquetaRol, estadoVacio, urlWhatsapp,
 } from './ui.js';
 import { pedirLogin } from './auth.js';
 
@@ -115,11 +115,22 @@ function camposSolicitud(m) {
   const intro = `<p class="small text-body-secondary">Solicitud para <strong>${escapar(m.nombre)}</strong>, publicada por ${escapar(m.publicador?.nombreCompleto)}.</p>`;
 
   if (m.tipoSolicitud === 'nota_interes') {
+    // Contacto directo con el rescatista si tiene WhatsApp registrado
+    const whatsapp = urlWhatsapp(m.publicador?.whatsapp,
+      `Hola ${m.publicador?.nombreCompleto ?? ''}, vi a ${m.nombre} en Adopta un Amigo y me interesa su adopción.`);
+    const contacto = whatsapp ? `
+      <div class="contacto-whatsapp d-flex flex-column flex-sm-row align-items-sm-center gap-2 mt-3">
+        <a class="btn btn-whatsapp" href="${escapar(whatsapp)}" target="_blank" rel="noopener">
+          <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Contactar por WhatsApp
+        </a>
+        <span class="small text-body-secondary">${escapar(m.publicador.whatsapp)} &middot; La solicitud formal se registra con tu nota.</span>
+      </div>` : '';
     return `${intro}
       <label for="sol-nota" class="form-label">Nota de interés para el rescatista</label>
       <textarea class="form-control" id="sol-nota" rows="4" maxlength="2000" required
                 placeholder="Cuéntale por qué quieres adoptar y tu disponibilidad para conocer a la mascota."></textarea>
-      <div class="invalid-feedback">Escribe una nota de interés.</div>`;
+      <div class="invalid-feedback">Escribe una nota de interés.</div>
+      ${contacto}`;
   }
 
   const preguntas = m.formulario?.preguntas ?? [];

@@ -37,6 +37,9 @@ class SolicitudAdopcion {
         edad: datos.adoptante_edad ?? null,
         ubicacion: datos.adoptante_ubicacion ?? null,
         whatsapp: datos.adoptante_whatsapp ?? null,
+        // Documentos para la evaluacion (el adoptante no recibe este bloque: ver vistaAdoptante)
+        docCedulaUrl: datos.adoptante_doc_cedula_url ?? null,
+        docAdicionalUrl: datos.adoptante_doc_adicional_url ?? null,
         historialDevoluciones: devoluciones,
         // RF-04: alerta de precaucion visible para el evaluador
         alertaDevoluciones: devoluciones >= Usuario.UMBRAL_ALERTA_DEVOLUCIONES,

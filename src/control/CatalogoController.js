@@ -49,7 +49,7 @@ class CatalogoController {
   }
 
   /**
-   * GET /api/mascotas?especie_raza=&edad=&tamano=&tiene_condiciones_especiales=&estado=
+   * GET /api/mascotas?especie_raza=&edad=&tamano=&tiene_condiciones_especiales=&estado=&id_publicador=
    * Filtros combinables (AND). Por defecto solo mascotas 'Disponible'; estado=todas para ver todo.
    */
   static async listarMascotas(req, res) {
@@ -59,6 +59,7 @@ class CatalogoController {
     else if (!Mascota.ESTADOS.includes(estado)) {
       throw new ErrorHttp(400, `Estado no valido. Valores: ${Mascota.ESTADOS.join(', ')}, todas.`);
     }
+    const idPublicador = textoOpcional(q.id_publicador);
 
     const filtros = {
       especieRaza: textoOpcional(q.especie_raza),
@@ -66,6 +67,7 @@ class CatalogoController {
       tamano: textoOpcional(q.tamano),
       tieneCondicionesEspeciales: parsearBooleano(q.tiene_condiciones_especiales, 'tiene_condiciones_especiales'),
       estado,
+      idPublicador: idPublicador === undefined ? undefined : idValido(idPublicador, 'id_publicador'),
     };
 
     const mascotas = await MascotaDAO.listar(filtros);
