@@ -179,16 +179,20 @@ class SolicitudController {
   /**
    * PATCH /api/solicitudes/:id/estado   (Refugio/Rescatista duenio de la mascota)
    * Body: { estado, fechaEntrevista?, observacionesEvaluador? }
+   *   (tambien acepta fecha_entrevista / observaciones_evaluador en snake_case)
    * Transaccion ACID: bloquea la solicitud, valida RN-01, actualiza y,
    * si se aprueba, rechaza las demas solicitudes abiertas de la mascota.
    */
   static async cambiarEstado(req, res) {
     const idSolicitud = idValido(req.params.id);
-    const estadoNuevo = String(req.body?.estado ?? '').trim();
-    const fechaEntrevista = req.body?.fechaEntrevista ? String(req.body.fechaEntrevista).trim() : null;
-    const observacionesEvaluador = req.body?.observacionesEvaluador
-      ? String(req.body.observacionesEvaluador).trim().slice(0, MAX_TEXTO)
-      : null;
+    const b = req.body ?? {};
+    const estadoNuevo = String(b.estado ?? '').trim();
+    const textoLimitado = (valor, max) => {
+      const t = valor === undefined || valor === null ? '' : String(valor).trim();
+      return t ? t.slice(0, max) : null;
+    };
+    const fechaEntrevista = textoLimitado(b.fechaEntrevista ?? b.fecha_entrevista, 100);
+    const observacionesEvaluador = textoLimitado(b.observacionesEvaluador ?? b.observaciones_evaluador, MAX_TEXTO);
 
     const resultado = await conTransaccion(async (conn) => {
       const solicitud = await SolicitudDAO.buscarPorIdParaActualizar(idSolicitud, conn);

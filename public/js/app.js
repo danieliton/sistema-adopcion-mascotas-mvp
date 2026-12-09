@@ -10,7 +10,8 @@ import { iniciarNavbar, renderizarNavbar, pestanasDisponibles } from './navbar.j
 import { iniciarCatalogo, cargarCatalogos, cargarMascotas } from './catalogo.js';
 import { iniciarFicha } from './ficha.js';
 import { iniciarAuth, pedirLogin } from './auth.js';
-import { cargarMisSolicitudes, cargarPanelPublicador } from './solicitudes.js';
+import { cargarMisSolicitudes } from './solicitudes.js';
+import { iniciarPanel, cargarPanelPublicador } from './panel.js';
 
 const VISTAS = {
   'catalogo': { id: 'vista-catalogo', titulo: 'Catálogo' },
@@ -55,6 +56,7 @@ function iniciar() {
   iniciarAuth();
   iniciarFicha();
   iniciarCatalogo();
+  iniciarPanel(); // antes del listener de navegacion: reinicia la sub-pestana al cambiar de sesion
 
   window.addEventListener('hashchange', () => navegar());
   window.addEventListener('sesion:cambio', () => navegar({ ofrecerLogin: false }));
