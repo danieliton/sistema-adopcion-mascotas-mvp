@@ -48,6 +48,28 @@ class MascotaDAO {
     return Mascota.desdeFila(filas[0]);
   }
 
+  /** Inserta una mascota (columnas en snake_case) y devuelve su id. */
+  static async crear(datos, conn = pool) {
+    const [res] = await conn.execute(
+      `INSERT INTO mascotas
+         (id_publicador, nombre, especie_raza, edad, tamano, tiene_condiciones_especiales,
+          detalle_condiciones_especiales, descripcion, foto_url)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        datos.id_publicador,
+        datos.nombre,
+        datos.especie_raza,
+        datos.edad,
+        datos.tamano,
+        datos.tiene_condiciones_especiales ? 1 : 0,
+        datos.detalle_condiciones_especiales ?? null,
+        datos.descripcion ?? null,
+        datos.foto_url,
+      ]
+    );
+    return res.insertId;
+  }
+
   /** Lee la mascota bloqueando su fila hasta el fin de la transaccion. */
   static async buscarPorIdParaActualizar(idMascota, conn) {
     const [filas] = await conn.execute(

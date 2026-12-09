@@ -4,6 +4,7 @@
  *   Control   : src/control
  *   Entidades : src/entidades
  *   Persistencia: src/persistencia
+ *   Servicios : src/servicios (carga de archivos)
  */
 require('dotenv').config({ quiet: true });
 
@@ -17,6 +18,8 @@ const { manejadorErrores } = require('./src/control/ErrorHttp');
 const AuthController = require('./src/control/AuthController');
 const CatalogoController = require('./src/control/CatalogoController');
 const SolicitudController = require('./src/control/SolicitudController');
+const FormularioController = require('./src/control/FormularioController');
+const { subirDocumentosRegistro, subirFotoMascota, descartarArchivos } = require('./src/servicios/UploadService');
 
 const app = express();
 
@@ -32,6 +35,7 @@ const api = express.Router();
 api.get('/salud', (req, res) => res.json({ estado: 'ok' }));
 
 // Autenticacion
+api.post('/auth/register', subirDocumentosRegistro, AuthController.registrar);
 api.post('/auth/login', AuthController.login);
 api.get('/auth/perfil', autenticar, AuthController.perfil);
 
@@ -39,6 +43,12 @@ api.get('/auth/perfil', autenticar, AuthController.perfil);
 api.get('/catalogos', CatalogoController.obtenerCatalogos);
 api.get('/mascotas', CatalogoController.listarMascotas);
 api.get('/mascotas/:id', CatalogoController.obtenerMascota);
+// Publicar: se autentica ANTES de Multer para no aceptar archivos de usuarios sin permiso
+api.post('/mascotas', autenticar, autorizar('Refugio', 'Rescatista'), subirFotoMascota, CatalogoController.publicarMascota);
+
+// Formularios dinamicos (solo Refugio)
+api.post('/formularios', autenticar, autorizar('Refugio'), FormularioController.crear);
+api.get('/formularios/mios', autenticar, autorizar('Refugio'), FormularioController.listarMios);
 
 // Solicitudes de adopcion
 const evaluadores = autorizar('Refugio', 'Rescatista');
@@ -51,6 +61,12 @@ api.patch('/solicitudes/:id/estado', autenticar, evaluadores, SolicitudControlle
 api.use((req, res) => res.status(404).json({ error: `Ruta no encontrada: ${req.method} ${req.originalUrl}` }));
 
 app.use('/api', api);
+
+// Si la peticion falla, se borran los archivos que alcanzo a subir (sin huerfanos en public/uploads)
+app.use(async (err, req, res, next) => {
+  await descartarArchivos(req);
+  next(err);
+});
 app.use(manejadorErrores);
 
 // ---------------------------------------------------------------------

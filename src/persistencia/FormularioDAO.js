@@ -10,7 +10,9 @@ function aFormulario(fila) {
     idRefugio: fila.id_refugio,
     idMascota: fila.id_mascota,
     alcance: fila.id_mascota === null ? 'general' : 'mascota',
+    ...(fila.mascota_nombre !== undefined ? { mascotaNombre: fila.mascota_nombre } : {}),
     preguntas: fila.preguntas_json,
+    fechaCreacion: fila.fecha_creacion ?? null,
   };
 }
 
@@ -18,6 +20,7 @@ class FormularioDAO {
   /**
    * Formulario aplicable a una mascota de refugio:
    * prioriza el especifico de la mascota; si no existe, usa el general del refugio.
+   * Si hay varios del mismo alcance, gana el mas reciente.
    */
   static async obtenerAplicable(idRefugio, idMascota, conn = pool) {
     const [filas] = await conn.execute(
@@ -30,12 +33,35 @@ class FormularioDAO {
     return aFormulario(filas[0]);
   }
 
+  static async buscarPorId(idFormulario, conn = pool) {
+    const [filas] = await conn.execute(
+      `SELECT f.*, m.nombre AS mascota_nombre
+         FROM formularios_refugio f
+         LEFT JOIN mascotas m ON m.id_mascota = f.id_mascota
+        WHERE f.id_formulario = ?`,
+      [idFormulario]
+    );
+    return aFormulario(filas[0]);
+  }
+
   static async listarPorRefugio(idRefugio, conn = pool) {
     const [filas] = await conn.execute(
-      'SELECT * FROM formularios_refugio WHERE id_refugio = ? ORDER BY id_formulario',
+      `SELECT f.*, m.nombre AS mascota_nombre
+         FROM formularios_refugio f
+         LEFT JOIN mascotas m ON m.id_mascota = f.id_mascota
+        WHERE f.id_refugio = ?
+        ORDER BY f.id_formulario DESC`,
       [idRefugio]
     );
     return filas.map(aFormulario);
+  }
+
+  static async crear({ idRefugio, idMascota = null, preguntas }, conn = pool) {
+    const [res] = await conn.execute(
+      'INSERT INTO formularios_refugio (id_refugio, id_mascota, preguntas_json) VALUES (?, ?, ?)',
+      [idRefugio, idMascota, JSON.stringify(preguntas)]
+    );
+    return res.insertId;
   }
 }
 
