@@ -1,0 +1,29 @@
+{
+  "name": "sistema-adopcion-mascotas-mvp",
+  "version": "1.0.0",
+  "description": "MVP - Gestion de Solicitud de Adopcion de perros y gatos (arquitectura BCE)",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "db:init": "mysql -u root -p < database/schema_y_seed.sql"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/danieliton/sistema-adopcion-mascotas-mvp.git"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
+    "mysql2": "^3.26.2"
+  }
+}
