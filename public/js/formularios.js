@@ -1,7 +1,8 @@
 /**
  * Panel Publicador > Mis Formularios (solo rol Refugio).
  *  - Lista: GET /api/formularios/mios
- *  - Crear: POST /api/formularios { id_mascota: null | id, preguntas_json: [...] }
+ *  - Crear: POST /api/formularios { id_mascota: null | id, preguntas_json: [...], incluir_preguntas_generales?: bool }
+ * Un formulario especifico puede incluir (copiadas al guardar) las preguntas del general vigente.
  * Para cada alcance (general o una mascota) se aplica el formulario mas reciente.
  */
 import { api } from './api.js';
@@ -14,6 +15,9 @@ const MAX_LARGO = 500;
 
 const $ = (id) => document.getElementById(id);
 
+/** Formulario general vigente del refugio (se actualiza al cargar el listado). */
+let generalVigente = null;
+
 // ------------------------------------------------------------------
 // Listado
 // ------------------------------------------------------------------
@@ -22,6 +26,9 @@ function tarjetaFormulario(f, vigente) {
   const alcance = f.alcance === 'general'
     ? '<span class="badge text-bg-primary">General</span>'
     : `<span class="badge dato-chip"><i class="bi bi-tag me-1" aria-hidden="true"></i>${escapar(f.mascotaNombre ?? `Mascota #${f.idMascota}`)}</span>`;
+  const conGenerales = f.incluyePreguntasGenerales
+    ? '<span class="badge text-bg-info" title="Se copiaron las preguntas del formulario general al crearlo">+ Preguntas generales</span>'
+    : '';
   const estado = vigente
     ? '<span class="badge text-bg-success">Vigente</span>'
     : '<span class="badge text-bg-light border" title="Hay un formulario más reciente para el mismo alcance">Reemplazado</span>';
@@ -29,7 +36,7 @@ function tarjetaFormulario(f, vigente) {
     <article class="card panel-tarjeta ${vigente ? '' : 'opacity-75'}">
       <div class="card-body">
         <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
-          ${alcance} ${estado}
+          ${alcance} ${conGenerales} ${estado}
           <span class="small text-body-secondary ms-auto">${escapar(formatearFecha(f.fechaCreacion))}</span>
         </div>
         <ol class="small mb-0 ps-3">
@@ -44,6 +51,8 @@ async function cargarListado() {
   contenedor.innerHTML = CARGANDO;
   try {
     const formularios = await api.formulariosMios(); // del mas reciente al mas antiguo
+    generalVigente = formularios.find((f) => f.alcance === 'general') ?? null;
+    actualizarVistaGenerales();
     const vistos = new Set();
     contenedor.innerHTML = formularios.length
       ? formularios.map((f) => {
@@ -116,10 +125,32 @@ function agregarPregunta(valor = '', enfocar = true) {
   if (enfocar) li.querySelector('input').focus();
 }
 
+/** Muestra (solo lectura) las preguntas generales que se agregaran si el interruptor esta activo. */
+function actualizarVistaGenerales() {
+  const interruptor = $('form-incluir-generales');
+  const vista = $('form-generales-vista');
+  const preguntas = generalVigente?.preguntas ?? [];
+  interruptor.disabled = preguntas.length === 0;
+  if (interruptor.disabled) interruptor.checked = false;
+
+  const activo = interruptor.checked && $('alcance-mascota').checked;
+  $('form-preguntas-titulo').textContent = activo ? 'Preguntas adicionales para esta mascota' : 'Preguntas abiertas';
+  if (!preguntas.length) {
+    vista.classList.remove('d-none');
+    vista.textContent = 'Aún no tienes un formulario general; crea uno para poder incluir sus preguntas.';
+    return;
+  }
+  vista.classList.toggle('d-none', !activo);
+  vista.innerHTML = `
+    <span class="fw-semibold d-block mb-1">Se incluirán estas ${preguntas.length} preguntas generales:</span>
+    <ol class="mb-0 ps-3">${preguntas.map((p) => `<li>${escapar(p)}</li>`).join('')}</ol>`;
+}
+
 function alternarAlcance() {
   const especifico = $('alcance-mascota').checked;
   $('form-mascota-grupo').classList.toggle('d-none', !especifico);
   $('form-mascota').required = especifico;
+  actualizarVistaGenerales();
 }
 
 function reiniciarFormulario() {
@@ -153,10 +184,26 @@ async function guardar(e) {
   }
 
   const idMascota = $('alcance-mascota').checked ? Number($('form-mascota').value) : null;
+  const incluirGenerales = idMascota !== null && $('form-incluir-generales').checked;
+  if (incluirGenerales && generalVigente) {
+    const generales = new Set(generalVigente.preguntas.map((p) => p.toLowerCase()));
+    const total = generalVigente.preguntas.length + preguntas.filter((p) => !generales.has(p.toLowerCase())).length;
+    if (total > MAX_PREGUNTAS) {
+      mostrarMensaje($('formulario-error'),
+        `Con las preguntas generales el formulario tendría ${total} preguntas; el máximo es ${MAX_PREGUNTAS}.`);
+      return;
+    }
+  }
   const restaurar = botonCargando($('btn-guardar-formulario'), 'Guardando...');
   try {
-    await api.crearFormulario({ id_mascota: idMascota, preguntas_json: preguntas });
-    avisar(idMascota ? 'Formulario específico guardado.' : 'Formulario general guardado.', 'success');
+    await api.crearFormulario({
+      id_mascota: idMascota,
+      preguntas_json: preguntas,
+      incluir_preguntas_generales: incluirGenerales,
+    });
+    avisar(idMascota
+      ? (incluirGenerales ? 'Formulario específico guardado con las preguntas generales.' : 'Formulario específico guardado.')
+      : 'Formulario general guardado.', 'success');
     reiniciarFormulario();
     await cargarListado();
   } catch (err) {
@@ -177,6 +224,7 @@ export function iniciarFormularios() {
   });
   $('form-preguntas').addEventListener('input', (e) => e.target.setCustomValidity(''));
   document.querySelectorAll('#form-formulario input[name="alcance"]').forEach((r) => r.addEventListener('change', alternarAlcance));
+  $('form-incluir-generales').addEventListener('change', actualizarVistaGenerales);
   // Una mascota recien publicada debe poder elegirse para un formulario especifico
   window.addEventListener('mascota:publicada', () => {
     if (obtenerUsuario()?.rol === 'Refugio') cargarMascotasPropias();

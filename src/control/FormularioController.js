@@ -47,18 +47,49 @@ function parsearPreguntas(valor) {
   return limpias;
 }
 
+/** Valida un booleano opcional del body (acepta true/false, "true"/"false", 1/0). */
+function parsearBooleano(valor, nombre) {
+  if (valor === undefined || valor === null || valor === '') return false;
+  if (valor === true || valor === 'true' || valor === 1 || valor === '1') return true;
+  if (valor === false || valor === 'false' || valor === 0 || valor === '0') return false;
+  throw new ErrorHttp(400, `'${nombre}' debe ser booleano.`);
+}
+
+/**
+ * Antepone las preguntas del formulario general a las especificas.
+ * Las especificas que repiten una general (sin distinguir mayusculas) se omiten.
+ */
+function combinarConGenerales(generales, especificas) {
+  const existentes = new Set(generales.map((p) => p.toLowerCase()));
+  const combinadas = [...generales, ...especificas.filter((p) => !existentes.has(p.toLowerCase()))];
+  if (combinadas.length > MAX_PREGUNTAS) {
+    throw new ErrorHttp(422,
+      `Con las ${generales.length} preguntas generales el formulario tendria ${combinadas.length} preguntas; el maximo es ${MAX_PREGUNTAS}.`);
+  }
+  return combinadas;
+}
+
 class FormularioController {
   /**
    * POST /api/formularios   (Refugio)
-   * Body JSON: { preguntas_json: [...], id_mascota?: number|null }
+   * Body JSON: { preguntas_json: [...], id_mascota?: number|null, incluir_preguntas_generales?: boolean }
+   *
+   * Con incluir_preguntas_generales = true (solo formularios especificos) se copian al
+   * inicio las preguntas del formulario general vigente del refugio, seguidas de las
+   * preguntas especificas enviadas.
    */
   static async crear(req, res) {
     const idRefugio = req.usuario.idUsuario;
-    const preguntas = parsearPreguntas(req.body?.preguntas_json);
+    const preguntasEspecificas = parsearPreguntas(req.body?.preguntas_json);
     const valorMascota = req.body?.id_mascota;
     const idMascota = valorMascota === undefined || valorMascota === null || valorMascota === ''
       ? null
       : idValido(valorMascota, 'id_mascota');
+    const incluyePreguntasGenerales = parsearBooleano(
+      req.body?.incluir_preguntas_generales, 'incluir_preguntas_generales');
+    if (incluyePreguntasGenerales && idMascota === null) {
+      throw new ErrorHttp(422, 'Solo un formulario especifico de mascota puede incluir las preguntas generales.');
+    }
 
     const formulario = await conTransaccion(async (conn) => {
       if (idMascota !== null) {
@@ -68,7 +99,17 @@ class FormularioController {
           throw new ErrorHttp(403, 'Solo puede crear formularios para mascotas publicadas por su refugio.');
         }
       }
-      const idFormulario = await FormularioDAO.crear({ idRefugio, idMascota, preguntas }, conn);
+
+      let preguntas = preguntasEspecificas;
+      if (incluyePreguntasGenerales) {
+        const general = await FormularioDAO.obtenerGeneralVigente(idRefugio, conn);
+        if (!general) {
+          throw new ErrorHttp(422, 'Aun no tiene un formulario general cuyas preguntas incluir. Cree primero uno general.');
+        }
+        preguntas = combinarConGenerales(general.preguntas, preguntasEspecificas);
+      }
+
+      const idFormulario = await FormularioDAO.crear({ idRefugio, idMascota, preguntas, incluyePreguntasGenerales }, conn);
       return FormularioDAO.buscarPorId(idFormulario, conn);
     });
 
