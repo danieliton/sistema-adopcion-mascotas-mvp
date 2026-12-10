@@ -1,0 +1,974 @@
+% =====================================================================
+%  Manual de Usuario - Adopta un Amigo
+%  Sistema de Adopcion de Mascotas (MVP)
+%
+%  Compilar con pdfLaTeX (dos veces, para el indice):
+%     pdflatex manual_usuario.tex
+%     pdflatex manual_usuario.tex
+%  o en Overleaf (compilador pdfLaTeX).
+%
+%  Capturas de pantalla (opcional): guarde las imagenes en la carpeta
+%  "capturas/" junto a este archivo, con los nombres indicados en cada
+%  figura (por ejemplo capturas/catalogo.png). Si una imagen no existe,
+%  se dibuja un recuadro de reemplazo y el documento compila igual.
+% =====================================================================
+\documentclass[11pt,a4paper,oneside]{report}
+
+% ---------------------------------------------------------------------
+% Paquetes
+% ---------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,headheight=14pt]{geometry}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{hyperref}
+
+% ---------------------------------------------------------------------
+% Colores (inspirados en la interfaz)
+% ---------------------------------------------------------------------
+\definecolor{primario}{HTML}{0F766E}
+\definecolor{primarioclaro}{HTML}{CCFBF1}
+\definecolor{gris}{HTML}{6C757D}
+\definecolor{grisclaro}{HTML}{F1F3F5}
+\definecolor{exito}{HTML}{198754}
+\definecolor{peligro}{HTML}{DC3545}
+\definecolor{info}{HTML}{0DCAF0}
+\definecolor{aviso}{HTML}{FFC107}
+\definecolor{oscuro}{HTML}{212529}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primario,
+  urlcolor=primario,
+  pdftitle={Manual de Usuario - Adopta un Amigo},
+  pdfauthor={Equipo del Sistema de Adopcion de Mascotas},
+  pdfsubject={Manual de usuario},
+}
+
+% ---------------------------------------------------------------------
+% Formato de titulos, encabezados y listas
+% ---------------------------------------------------------------------
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{primario}}
+  {\large\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {6pt}
+  {\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{24pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{primario}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{oscuro}}{\thesubsection}{1em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gris}Adopta un Amigo}
+\fancyhead[R]{\small\color{gris}Manual de Usuario}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{%
+  \fancyhf{}
+  \fancyfoot[C]{\small\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlist[enumerate,1]{label=\textbf{\arabic*.}}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% ---------------------------------------------------------------------
+% Comandos propios
+% ---------------------------------------------------------------------
+% Boton de la interfaz: \boton{Ver Ficha}
+\newcommand{\boton}[1]{%
+  \tikz[baseline=(b.base)]\node[draw=primario,fill=primario,text=white,
+    rounded corners=2pt,inner xsep=4pt,inner ysep=2pt,font=\small\sffamily\bfseries](b){#1};}
+% Boton secundario (borde): \botonsec{Cancelar}
+\newcommand{\botonsec}[1]{%
+  \tikz[baseline=(b.base)]\node[draw=gris,text=oscuro,
+    rounded corners=2pt,inner xsep=4pt,inner ysep=2pt,font=\small\sffamily](b){#1};}
+% Insignia de estado: \insignia{color}{texto}
+\newcommand{\insignia}[2]{%
+  \tikz[baseline=(b.base)]\node[fill=#1,text=white,rounded corners=2pt,
+    inner xsep=3pt,inner ysep=1.5pt,font=\footnotesize\sffamily\bfseries](b){#2};}
+% Nombre de un campo de formulario: \campo{Correo electronico}
+\newcommand{\campo}[1]{\textsf{\textbf{#1}}}
+% Seccion o pestana de la aplicacion: \seccion{Catalogo}
+\newcommand{\seccion}[1]{\textsf{\color{primario}\textbf{#1}}}
+% Texto que muestra la aplicacion: \mensaje{Sesion cerrada.}
+\newcommand{\mensaje}[1]{\textit{\guillemotleft#1\guillemotright}}
+
+% Cajas de nota
+\newtcolorbox{nota}[1][Nota]{
+  enhanced,breakable,colback=primarioclaro!40,colframe=primario,
+  fonttitle=\bfseries\sffamily,title={#1},arc=2pt,boxrule=0.6pt}
+\newtcolorbox{importante}[1][Importante]{
+  enhanced,breakable,colback=peligro!6,colframe=peligro,
+  fonttitle=\bfseries\sffamily,title={#1},arc=2pt,boxrule=0.6pt}
+\newtcolorbox{consejo}[1][Consejo]{
+  enhanced,breakable,colback=aviso!12,colframe=aviso!80!black,
+  fonttitle=\bfseries\sffamily,title={#1},arc=2pt,boxrule=0.6pt}
+
+% Captura de pantalla con reemplazo si el archivo no existe:
+% \captura{archivo-sin-extension}{Leyenda}
+\newcommand{\captura}[2]{%
+  \begin{figure}[htbp]
+    \centering
+    \IfFileExists{capturas/#1.png}{%
+      \fbox{\includegraphics[width=0.9\textwidth,height=0.45\textheight,keepaspectratio]{capturas/#1.png}}%
+    }{%
+      \begin{tikzpicture}
+        \draw[gris,dashed,rounded corners=4pt,fill=grisclaro] (0,0) rectangle (12,4.5);
+        \node[gris,font=\sffamily,align=center] at (6,2.25)
+          {Espacio para la captura de pantalla\\[2pt]\footnotesize\texttt{capturas/#1.png}};
+      \end{tikzpicture}%
+    }
+    \caption{#2}
+    \label{fig:#1}
+  \end{figure}}
+
+% =====================================================================
+\begin{document}
+
+% ---------------------------------------------------------------------
+% Portada
+% ---------------------------------------------------------------------
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[primario] (current page.north west) rectangle ([yshift=-9cm]current page.north east);
+  \end{tikzpicture}
+  \vspace*{1.2cm}
+  {\color{white}\sffamily
+    {\Large Sistema de Adopción de Mascotas}\par\vspace{0.6cm}
+    {\fontsize{38}{44}\selectfont\bfseries Adopta un Amigo}\par\vspace{0.5cm}
+    {\LARGE Manual de Usuario}\par}
+  \vspace{5cm}
+  {\large\sffamily
+  Guía paso a paso para \textbf{adoptantes}, \textbf{refugios} y \textbf{rescatistas}:
+  registro, búsqueda de mascotas, solicitudes de adopción, publicación de mascotas,
+  formularios de preguntas y evaluación de solicitudes.\par}
+  \vfill
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Versión del sistema:} & MVP 1.0 \\
+    \textbf{Versión del manual:}  & 1.0 \\
+    \textbf{Fecha:}               & \today \\
+  \end{tabular}
+\end{titlepage}
+
+\tableofcontents
+\listoffigures
+
+% =====================================================================
+\chapter{Introducción}
+% =====================================================================
+
+\section{¿Qué es Adopta un Amigo?}
+\textbf{Adopta un Amigo} es una aplicación web que conecta a personas que quieren adoptar
+un perro o un gato con los \textbf{refugios} y \textbf{rescatistas} que los cuidan.
+En ella se puede:
+
+\begin{itemize}
+  \item Consultar un \textbf{catálogo} de mascotas disponibles y filtrarlas por especie o raza,
+        edad, tamaño y condiciones especiales.
+  \item Ver la \textbf{ficha} completa de cada mascota y de quien la publicó.
+  \item Enviar una \textbf{solicitud de adopción} y seguir su avance.
+  \item Publicar mascotas en adopción (refugios y rescatistas).
+  \item Crear \textbf{formularios de preguntas} que el adoptante debe responder (refugios).
+  \item Evaluar las solicitudes recibidas: agendar entrevistas, aprobar o rechazar.
+\end{itemize}
+
+\section{A quién está dirigido este manual}
+Este manual está pensado para las personas que usan la aplicación desde el navegador;
+no requiere conocimientos técnicos. Está organizado por tipo de usuario:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+\textbf{Si usted es\ldots} & \textbf{Lea principalmente} & \textbf{Capítulos} \\
+\midrule
+Cualquier visitante & Uso general, catálogo y ficha de la mascota & \ref{cap:general}, \ref{cap:cuenta}, \ref{cap:catalogo} \\
+Adoptante & Cómo solicitar una adopción y seguirla & \ref{cap:adoptante} \\
+Refugio o rescatista & Publicar mascotas y evaluar solicitudes & \ref{cap:panel} \\
+Refugio & Además: formularios de preguntas & \ref{cap:formularios} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Convenciones del manual}
+\begin{itemize}
+  \item \boton{Así} se representan los botones principales y \botonsec{así} los secundarios.
+  \item Los nombres de campos de los formularios aparecen como \campo{Correo electrónico}.
+  \item Las secciones y pestañas de la aplicación aparecen como \seccion{Mis Solicitudes}.
+  \item Los mensajes que muestra la aplicación aparecen entre comillas angulares, por ejemplo:
+        \mensaje{Sesión cerrada.}
+  \item Los campos marcados con un asterisco rojo ({\color{peligro}*}) en la aplicación son obligatorios.
+\end{itemize}
+
+\begin{nota}[Capturas de pantalla]
+Las figuras de este manual reservan un espacio para las capturas de pantalla de la aplicación.
+Si aún no se han agregado, se muestra un recuadro gris con el nombre del archivo esperado.
+\end{nota}
+
+\section{Requisitos para usar la aplicación}
+\begin{itemize}
+  \item Un navegador web actualizado: Google Chrome, Microsoft Edge, Mozilla Firefox o Safari.
+  \item Conexión a internet (la aplicación descarga sus estilos visuales en línea; sin conexión
+        se verá sin formato).
+  \item La dirección de la aplicación que le haya entregado el administrador. En una instalación
+        local suele ser \url{http://localhost:3000}.
+  \item Para registrarse con el perfil completo: los documentos en formato PDF, PNG o JPG,
+        de máximo 5\,MB cada uno.
+  \item Para publicar una mascota: una foto en formato JPG, PNG o WEBP, de máximo 5\,MB.
+\end{itemize}
+
+La aplicación se adapta a computadores, tabletas y teléfonos celulares.
+
+% =====================================================================
+\chapter{Uso general de la aplicación}\label{cap:general}
+% =====================================================================
+
+\section{Tipos de usuario (roles)}
+Cada cuenta tiene uno de tres roles, que se elige al registrarse y determina qué puede hacer:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Rol} & \textbf{Qué puede hacer} \\
+\midrule
+\textbf{Visitante} (sin sesión) & Ver el catálogo y las fichas de las mascotas. \\
+\textbf{Adoptante} & Todo lo anterior, más enviar solicitudes de adopción y consultar su estado en \seccion{Mis Solicitudes}. \\
+\textbf{Refugio} & Publicar mascotas, crear formularios de preguntas para los adoptantes y evaluar las solicitudes recibidas desde el \seccion{Panel Publicador}. \\
+\textbf{Rescatista} & Publicar mascotas y evaluar las solicitudes recibidas. No usa formularios: el adoptante le escribe una \emph{nota de interés} y puede contactarlo por WhatsApp. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Partes de la pantalla}
+La aplicación es una sola página con tres zonas:
+
+\begin{enumerate}
+  \item \textbf{Barra superior (verde).} A la izquierda, el nombre \textbf{Adopta un Amigo}, que
+        lleva siempre al catálogo. En el centro, las pestañas disponibles según su rol. A la derecha,
+        los botones \boton{Iniciar Sesión} y \boton{Registrarse} o, si ya ingresó, su nombre, una
+        etiqueta con su rol y el botón \botonsec{Cerrar Sesión}.
+  \item \textbf{Contenido principal.} Muestra la sección elegida: \seccion{Catálogo},
+        \seccion{Mis Solicitudes} o \seccion{Panel Publicador}.
+  \item \textbf{Avisos emergentes.} Mensajes breves que aparecen en la esquina inferior derecha
+        para confirmar acciones (en verde), advertir (en amarillo) o informar errores (en rojo).
+\end{enumerate}
+
+\captura{barra-navegacion}{Barra superior con las pestañas y la zona de sesión.}
+
+En teléfonos y pantallas pequeñas, las pestañas y los botones de sesión se agrupan en un
+menú que se abre con el botón de tres líneas (\(\equiv\)) a la derecha de la barra.
+
+\section{Pestañas según el rol}
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Pestaña} & \textbf{Visitante} & \textbf{Adoptante} & \textbf{Refugio / Rescatista} \\
+\midrule
+\seccion{Catálogo}          & Sí & Sí & Sí \\
+\seccion{Mis Solicitudes}   & -- & Sí & -- \\
+\seccion{Panel Publicador}  & -- & -- & Sí \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Si intenta entrar a una sección que requiere sesión (por ejemplo, a través de un enlace guardado),
+la aplicación lo devuelve al catálogo y abre la ventana de inicio de sesión con el mensaje
+\mensaje{Inicia sesión para acceder a esta sección.}
+
+\section{Ventanas, mensajes y botones en espera}
+\begin{itemize}
+  \item Las fichas, el inicio de sesión, el registro y las solicitudes se abren en
+        \textbf{ventanas emergentes}. Se cierran con la \textbf{X} de la esquina, con
+        \botonsec{Cerrar} o \botonsec{Cancelar}, o con la tecla \textsf{Esc}.
+  \item Mientras se procesa una acción, el botón cambia su texto (por ejemplo
+        \mensaje{Guardando...}) y no se puede volver a pulsar. Espere a que termine.
+  \item Cuando un campo tiene un error, se marca en rojo con una explicación debajo.
+        Los errores generales aparecen en un recuadro rojo en la parte superior de la ventana.
+\end{itemize}
+
+% =====================================================================
+\chapter{Cuenta de usuario}\label{cap:cuenta}
+% =====================================================================
+
+\section{Crear una cuenta (registro)}
+\begin{enumerate}
+  \item Pulse \boton{Registrarse} en la barra superior. También puede pulsar
+        \emph{Regístrate} dentro de la ventana de inicio de sesión.
+  \item En \textbf{Tipo de cuenta}, elija \boton{Adoptante}, \boton{Refugio} o \boton{Rescatista}.
+        Debajo aparece una breve descripción del rol y el formulario se ajusta a él.
+  \item Complete los \textbf{Datos de la cuenta}, la \textbf{Información de perfil}, los
+        \textbf{Documentos} y las \textbf{Preguntas de compromiso} (se detallan a continuación).
+  \item Revise el recuadro de estado al final del formulario: indica si su registro quedará
+        \textbf{completo} o \textbf{incompleto} y qué le falta.
+  \item Pulse \boton{Crear cuenta}. Si todo es correcto, la sesión se inicia automáticamente y
+        aparece el aviso \mensaje{Cuenta creada. Bienvenido(a), \ldots}
+\end{enumerate}
+
+\captura{registro}{Ventana de registro (Crear cuenta).}
+
+\subsection{Datos de la cuenta}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Campo} & \textbf{Indicaciones} \\
+\midrule
+\campo{Nombre completo} / \campo{Nombre del refugio} & Obligatorio. Para el rol Refugio se pide el nombre de la organización. Máximo 150 caracteres. \\
+\campo{Correo electrónico} & Obligatorio y único: no puede estar registrado previamente. Será su usuario para ingresar. \\
+\campo{Contraseña} & Obligatoria. Mínimo 8 caracteres. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Información de perfil}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Campo} & \textbf{Roles} & \textbf{Indicaciones} \\
+\midrule
+\campo{Edad} & Adoptante, Rescatista & Opcional. Debe ser mayor de 18 años. No se muestra para Refugio. \\
+\campo{Cédula} / \campo{NIT} & Todos & Opcional. Para Refugio se pide el NIT. \\
+\campo{WhatsApp} & Todos & \textbf{Obligatorio para Rescatista} (es su medio de contacto con los adoptantes); opcional para los demás. Ejemplo: \texttt{+57 300 123 4567}. \\
+\campo{Ubicación} & Todos & Opcional. Formato sugerido: \emph{Ciudad, Departamento}. \\
+\campo{Descripción pública} & Todos & Opcional. Se muestra a otros usuarios (por ejemplo, en la ficha de sus mascotas). No incluya datos confidenciales. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Documentos}
+Los documentos son opcionales para crear la cuenta, pero \textbf{necesarios para tener un registro
+completo}. Se aceptan archivos PDF, PNG o JPG de hasta 5\,MB.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+\textbf{Rol} & \textbf{Documento de identidad} & \textbf{Documento adicional} \\
+\midrule
+Adoptante  & Copia de la cédula & Certificado adicional (salud, antecedentes o laboral) \\
+Refugio    & Documento del representante legal & Documento legal del refugio (RUT o Cámara de Comercio) \\
+Rescatista & Copia de la cédula & Certificado veterinario o legal \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Preguntas de compromiso}
+Son preguntas de opción múltiple que dependen del rol. Seleccione una respuesta en cada lista.
+
+\textbf{Adoptante}
+\begin{itemize}
+  \item ¿En qué tipo de vivienda vives? \emph{(Casa con patio, Casa sin patio, Apartamento, Finca)}
+  \item ¿La vivienda es propia o tienes permiso para tener mascotas? \emph{(Sí, No)}
+  \item ¿Cuántas horas al día estaría sola la mascota? \emph{(Menos de 4 horas, Entre 4 y 8 horas, Más de 8 horas)}
+  \item ¿Te comprometes a mantener vacunas y esterilización al día? \emph{(Sí, No)}
+  \item ¿Aceptas seguimiento después de la adopción? \emph{(Sí, No)}
+\end{itemize}
+
+\textbf{Refugio}
+\begin{itemize}
+  \item ¿El refugio cuenta con registro legal? \emph{(Sí, En trámite, No)}
+  \item ¿Realizan seguimiento después de la adopción? \emph{(Sí, durante 6 meses; Sí, durante 12 meses; No)}
+  \item ¿Entregan las mascotas esterilizadas? \emph{(Sí, No)}
+\end{itemize}
+
+\textbf{Rescatista}
+\begin{itemize}
+  \item ¿Tus mascotas tienen valoración veterinaria? \emph{(Sí, todas; Algunas; No)}
+  \item ¿Aceptas una visita de verificación? \emph{(Sí, No)}
+  \item ¿Cuánto tiempo puedes dar hogar temporal? \emph{(Máximo 1 mes, Máximo 3 meses, Hasta encontrar adoptante)}
+\end{itemize}
+
+\subsection{Registro completo e incompleto}
+El registro queda \textbf{completo} solo si se cumplen las tres condiciones:
+\begin{enumerate}
+  \item adjuntar el documento de identidad;
+  \item adjuntar el documento adicional;
+  \item responder \textbf{todas} las preguntas de compromiso.
+\end{enumerate}
+
+El recuadro al final del formulario lo indica en tiempo real:
+\begin{itemize}
+  \item En verde: \mensaje{Tu registro quedará completo: cumple los requisitos mínimos.}
+  \item En amarillo: \mensaje{Tu cuenta se creará como registro incompleto. Falta: \ldots},
+        con la lista de lo que falta.
+\end{itemize}
+
+\begin{importante}[Adoptantes con registro incompleto]
+Un adoptante con registro incompleto puede ingresar y ver el catálogo, pero
+\textbf{no puede enviar solicitudes de adopción}. Las respuestas de compromiso solo se guardan
+cuando también se adjuntan ambos documentos. En esta versión no existe una pantalla para completar
+el perfil después del registro, por lo que se recomienda tener los documentos listos antes de
+registrarse.
+\end{importante}
+
+\section{Iniciar sesión}
+\begin{enumerate}
+  \item Pulse \boton{Iniciar Sesión} en la barra superior.
+  \item Escriba su \campo{Correo electrónico} y su \campo{Contraseña}.
+  \item Pulse \boton{Ingresar}. Verá el aviso \mensaje{Bienvenido(a), \ldots} y las pestañas
+        correspondientes a su rol.
+\end{enumerate}
+
+Si los datos no coinciden aparece \mensaje{Correo o contraseña incorrectos.}
+
+\captura{login}{Ventana de inicio de sesión con el acceso rápido para pruebas.}
+
+\subsection{Acceso rápido para pruebas}
+En la parte inferior de la ventana de inicio de sesión hay una lista de \textbf{usuarios de ejemplo}.
+Un clic sobre cualquiera de ellos ingresa directamente con esa cuenta. Todos usan la contraseña
+\texttt{password}. Es útil para conocer la aplicación o hacer demostraciones.
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Usuario} & \textbf{Rol} & \textbf{Para qué sirve} \\
+\midrule
+Andrea Torres & Adoptante & Adoptante con registro completo: puede solicitar. \\
+Luis Pérez & Adoptante & Tiene 2 devoluciones previas: activa la \emph{Alerta RF-04} en el panel del evaluador. \\
+Sofía Castro & Adoptante & Registro incompleto: no puede solicitar. \\
+Refugio Huellas Cartagena & Refugio & Tiene mascotas, formulario general y uno específico. \\
+Carlos Mendoza & Rescatista & Rescatista con mascotas publicadas. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Cerrar sesión y vencimiento de la sesión}
+\begin{itemize}
+  \item Para salir, pulse \botonsec{Cerrar Sesión}. Aparece el aviso \mensaje{Sesión cerrada.}
+        y vuelve a la vista de visitante.
+  \item Por seguridad, la sesión vence automáticamente después de un tiempo (8 horas por defecto).
+        Si eso ocurre, verá \mensaje{Tu sesión expiró. Inicia sesión nuevamente.}
+\end{itemize}
+
+\begin{consejo}
+Si usa un computador compartido, cierre siempre la sesión al terminar.
+\end{consejo}
+
+% =====================================================================
+\chapter{Catálogo y ficha de la mascota}\label{cap:catalogo}
+% =====================================================================
+
+\section{Explorar el catálogo}
+El \seccion{Catálogo} es la página de inicio. Muestra las mascotas \textbf{disponibles} en
+tarjetas con:
+\begin{itemize}
+  \item la foto de la mascota;
+  \item la insignia {\color{peligro}\textbf{Condiciones especiales}}, si la mascota requiere cuidados particulares;
+  \item su nombre, especie o raza, edad y tamaño;
+  \item el botón \boton{Ver Ficha}.
+\end{itemize}
+
+Sobre las tarjetas se indica cuántas mascotas hay, por ejemplo \mensaje{6 mascotas disponibles}.
+Las mascotas ya adoptadas no aparecen en el catálogo.
+
+\captura{catalogo}{Catálogo de mascotas con el panel de filtros.}
+
+\section{Filtrar mascotas}
+En la parte superior del catálogo hay cuatro filtros. La lista se actualiza
+\textbf{automáticamente} al cambiar cualquiera de ellos:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Filtro} & \textbf{Opciones} \\
+\midrule
+\campo{Especie / Raza} & Por ejemplo: Perro Labrador, Gato Persa\ldots \\
+\campo{Edad} & Por ejemplo: Recién nacido, Cachorro, Joven, Adulto\ldots \\
+\campo{Tamaño} & Por ejemplo: Pequeño, Mediano, Grande\ldots \\
+\campo{Condiciones especiales} & Todas, Con condiciones, Sin condiciones. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Las opciones de especie, edad y tamaño crecen con el tiempo: cuando un refugio o rescatista
+publica una mascota con una opción nueva, esta se agrega a los filtros.
+
+Para quitar todos los filtros pulse \botonsec{Limpiar filtros}. Si ninguna mascota coincide,
+aparece \mensaje{No encontramos mascotas} con la sugerencia de probar otros filtros.
+
+\section{Ver la ficha de una mascota}
+Pulse \boton{Ver Ficha} en cualquier tarjeta. Se abre una ventana con:
+\begin{itemize}
+  \item foto grande, estado (\insignia{exito}{Disponible} o \insignia{oscuro}{Adoptada}) y la
+        insignia de condiciones especiales, si aplica;
+  \item especie o raza, edad y tamaño;
+  \item el \textbf{detalle de las condiciones especiales} (por ejemplo, medicación o movilidad reducida);
+  \item la descripción general de la mascota;
+  \item la sección \textbf{Publicado por}: nombre, rol (Refugio o Rescatista), ubicación y descripción pública del publicador.
+\end{itemize}
+
+\captura{ficha}{Ficha de una mascota con el botón Solicitar Adopción.}
+
+En la parte inferior está el botón \boton{Solicitar Adopción}. Junto a él, la aplicación explica
+cuando no es posible solicitar:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+\toprule
+\textbf{Mensaje} & \textbf{Significado} \\
+\midrule
+\mensaje{Inicia sesión como Adoptante para solicitar.} & No ha iniciado sesión. Al pulsar el botón se abre el inicio de sesión y, al ingresar, la ficha se vuelve a abrir para continuar. \\
+\mensaje{Solo las cuentas de Adoptante pueden solicitar adopciones.} & Ingresó como Refugio o Rescatista. \\
+\mensaje{Tu registro está incompleto: \ldots} & Su cuenta de adoptante no cumple los requisitos mínimos (ver capítulo~\ref{cap:cuenta}). \\
+\mensaje{Esta mascota ya fue adoptada.} & La mascota ya no está disponible. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================
+\chapter{Guía del Adoptante}\label{cap:adoptante}
+% =====================================================================
+
+\section{Antes de empezar}
+Para solicitar una adopción necesita:
+\begin{itemize}
+  \item una cuenta con rol \textbf{Adoptante} y \textbf{registro completo};
+  \item que la mascota esté \textbf{Disponible};
+  \item no haber enviado antes una solicitud para esa misma mascota (solo se permite una por mascota).
+\end{itemize}
+
+\section{Enviar una solicitud de adopción}
+\begin{enumerate}
+  \item En el \seccion{Catálogo}, pulse \boton{Ver Ficha} en la mascota que le interesa.
+  \item Lea con atención la ficha, especialmente las condiciones especiales.
+  \item Pulse \boton{Solicitar Adopción}. Se abre la ventana \textbf{Solicitar adopción de \ldots}
+        indicando la mascota y quién la publicó.
+  \item Complete la información solicitada. Depende de quién publicó la mascota (ver las dos
+        secciones siguientes).
+  \item Pulse \boton{Enviar solicitud}. Verá el aviso
+        \mensaje{Solicitud enviada para \ldots{} Puedes seguirla en ``Mis Solicitudes''.}
+\end{enumerate}
+
+\captura{solicitud}{Ventana de solicitud con el formulario de preguntas de un refugio.}
+
+\subsection{Si la mascota es de un Refugio: formulario de preguntas}
+El refugio puede haber definido un formulario de \textbf{preguntas abiertas}. Verá el texto
+\mensaje{Responde el formulario del refugio:} seguido de las preguntas numeradas.
+\begin{itemize}
+  \item \textbf{Todas las preguntas son obligatorias}; una respuesta con solo espacios no se acepta.
+  \item Cada respuesta admite hasta 2000 caracteres. Responda con sinceridad y detalle: el refugio
+        usará sus respuestas para evaluar la solicitud.
+  \item Si el refugio no tiene preguntas, verá
+        \mensaje{Este refugio no tiene preguntas adicionales. Puedes enviar tu solicitud directamente.}
+\end{itemize}
+
+\subsection{Si la mascota es de un Rescatista: nota de interés}
+\begin{itemize}
+  \item Escriba una \campo{Nota de interés para el rescatista} (obligatoria, hasta 2000 caracteres):
+        por qué quiere adoptar y su disponibilidad para conocer a la mascota.
+  \item Si el rescatista registró su WhatsApp, aparece el botón \boton{Contactar por WhatsApp},
+        que abre una conversación con un mensaje inicial ya escrito.
+\end{itemize}
+
+\begin{nota}
+El contacto por WhatsApp es un complemento. La solicitud \textbf{formal} solo queda registrada
+cuando pulsa \boton{Enviar solicitud} con su nota.
+\end{nota}
+
+\section{Seguimiento: Mis Solicitudes}
+En la pestaña \seccion{Mis Solicitudes} aparece una tarjeta por cada solicitud enviada, con:
+\begin{itemize}
+  \item la foto y el nombre de la mascota, su especie o raza y la fecha de envío;
+  \item el \textbf{estado} actual de la solicitud;
+  \item la \textbf{fecha de la entrevista}, cuando el publicador la agenda;
+  \item las \textbf{observaciones del evaluador}, si las escribió.
+\end{itemize}
+
+Si aún no ha enviado solicitudes verá \mensaje{Aún no has enviado solicitudes}.
+
+\captura{mis-solicitudes}{Pestaña Mis Solicitudes del adoptante.}
+
+\section{Estados de una solicitud}\label{sec:estados}
+Toda solicitud avanza siempre en el mismo orden y \textbf{nunca retrocede}:
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  estado/.style={rounded corners=4pt,draw,minimum width=2.9cm,minimum height=0.9cm,
+                 font=\sffamily\bfseries,text=white},
+  flecha/.style={-{Stealth[length=3mm]},thick,gris}]
+  \node[estado,fill=gris] (p) {Pendiente};
+  \node[estado,fill=info!80!black,right=1.6cm of p] (e) {En entrevista};
+  \node[estado,fill=exito,above right=0.3cm and 1.6cm of e] (a) {Aprobada};
+  \node[estado,fill=peligro,below right=0.3cm and 1.6cm of e] (r) {Rechazada};
+  \draw[flecha] (p) -- node[above,font=\footnotesize\sffamily,text=oscuro]{agendar} (e);
+  \draw[flecha] (e.east) -- (a.west);
+  \draw[flecha] (e.east) -- (r.west);
+  \node[font=\footnotesize\sffamily,text=gris,below=0.15cm of r] {estado final};
+  \node[font=\footnotesize\sffamily,text=gris,above=0.15cm of a] {estado final};
+\end{tikzpicture}
+\caption{Ciclo de vida de una solicitud de adopción.}
+\label{fig:estados}
+\end{figure}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Estado} & \textbf{Qué significa para el adoptante} \\
+\midrule
+\insignia{gris}{Pendiente} & La solicitud fue recibida y espera revisión del refugio o rescatista. \\
+\insignia{info!80!black}{En entrevista} & El publicador agendó una entrevista. Revise la fecha y las observaciones en la tarjeta. \\
+\insignia{exito}{Aprobada} & ¡Felicitaciones! La adopción fue aprobada. La mascota pasa a estar \emph{Adoptada}. \\
+\insignia{peligro}{Rechazada} & La solicitud no fue aprobada. Revise las observaciones del evaluador. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{nota}[Rechazo automático]
+Cuando una mascota es adoptada por otra persona, las demás solicitudes abiertas para esa mascota
+se rechazan automáticamente con la observación
+\mensaje{Rechazada automaticamente: la mascota fue adoptada por otro solicitante.}
+\end{nota}
+
+% =====================================================================
+\chapter{Guía del Refugio y del Rescatista: Panel Publicador}\label{cap:panel}
+% =====================================================================
+
+La pestaña \seccion{Panel Publicador} reúne las herramientas de quienes dan mascotas en adopción.
+Tiene estas sub-pestañas:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+\textbf{Sub-pestaña} & \textbf{Roles} & \textbf{Uso} \\
+\midrule
+\seccion{Solicitudes Recibidas} & Refugio, Rescatista & Revisar y evaluar las solicitudes para sus mascotas. \\
+\seccion{Publicar Mascota} & Refugio, Rescatista & Dar de alta una nueva mascota en el catálogo. \\
+\seccion{Mis Formularios} & Solo Refugio & Definir las preguntas que deben responder los adoptantes (capítulo~\ref{cap:formularios}). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Publicar una mascota}
+\begin{enumerate}
+  \item Entre a \seccion{Panel Publicador} \(\rightarrow\) \seccion{Publicar Mascota}.
+  \item Complete el formulario (ver la tabla siguiente).
+  \item Seleccione la foto. A la derecha aparece una vista previa.
+  \item Pulse \boton{Publicar mascota}. Verá \mensaje{\ldots{} fue publicada y ya aparece en el catálogo.}
+\end{enumerate}
+
+\captura{publicar}{Formulario para publicar una mascota.}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l c X@{}}
+\toprule
+\textbf{Campo} & \textbf{Obligatorio} & \textbf{Indicaciones} \\
+\midrule
+\campo{Nombre de la mascota} & Sí & Hasta 150 caracteres. Ejemplo: \emph{Toby - Beagle adulto}. \\
+\campo{Especie / Raza} & Sí & Elija una opción de la lista o escriba una nueva. \\
+\campo{Edad} & Sí & Elija o escriba (por ejemplo \emph{Cachorro}, \emph{Adulto}). \\
+\campo{Tamaño} & Sí & Elija o escriba (por ejemplo \emph{Pequeño}, \emph{Grande}). \\
+\campo{Tiene condiciones especiales} & No & Interruptor. Al activarlo aparece el campo siguiente. \\
+\campo{Detalle de las condiciones especiales} & Sí, si el interruptor está activo & Medicación, dieta, movilidad reducida, etc. Hasta 2000 caracteres. \\
+\campo{Descripción general} & No & Carácter, rutina, convivencia con niños u otras mascotas. Hasta 5000 caracteres. \\
+\campo{Foto} & Sí & JPG, PNG o WEBP, máximo 5\,MB. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{consejo}
+Las opciones nuevas de especie, edad o tamaño que escriba se agregan a los filtros del catálogo.
+Antes de escribir una nueva, revise la lista para no crear variantes de la misma opción
+(por ejemplo \emph{Perro Labrador} y \emph{Labrador perro}).
+\end{consejo}
+
+El botón \botonsec{Limpiar} vacía el formulario sin publicar.
+
+\begin{nota}
+Una vez publicada, la mascota aparece de inmediato en el catálogo como \insignia{exito}{Disponible}.
+En esta versión no se puede editar ni eliminar una publicación desde la aplicación.
+\end{nota}
+
+\section{Solicitudes recibidas}
+En \seccion{Solicitudes Recibidas} aparecen todas las solicitudes para las mascotas que usted
+publicó. Arriba se muestra un resumen, por ejemplo:
+\mensaje{3 solicitud(es): 1 pendiente(s), 1 en entrevista, 1 aprobada(s), 0 rechazada(s).}
+
+\captura{solicitudes-recibidas}{Solicitudes recibidas en el Panel Publicador.}
+
+Cada tarjeta contiene:
+\begin{itemize}
+  \item \textbf{Mascota}: foto, nombre, especie o raza, estado de la solicitud y fecha de envío.
+  \item \textbf{Datos del adoptante}: nombre, edad, ubicación, correo (enlace para escribirle) y
+        WhatsApp (enlace para abrir la conversación), si los registró.
+  \item \textbf{Documentos}: botones \botonsec{Cédula} y \botonsec{Documento adicional} para
+        abrirlos en otra pestaña, o la etiqueta \emph{no adjuntado}.
+  \item \textbf{Respuestas al formulario} (refugios): pulse sobre el título
+        \emph{Respuestas al formulario (n)} para desplegar cada pregunta con su respuesta.
+  \item \textbf{Nota de interés} (rescatistas): el texto que escribió el adoptante.
+  \item La fecha de la entrevista y las observaciones, si ya existen.
+  \item En la parte inferior, los \textbf{controles de evaluación} según el estado.
+\end{itemize}
+
+\subsection{Alerta RF-04: adoptantes con devoluciones previas}
+Si el adoptante ha devuelto antes alguna mascota adoptada, la tarjeta muestra en la parte superior
+un recuadro rojo:
+
+\begin{importante}[Alerta RF-04]
+\mensaje{Alerta RF-04: [nombre] registra n devolución(es) previa(s) de mascotas adoptadas.
+Evalúa esta solicitud con precaución.}
+\end{importante}
+
+La alerta no impide continuar con la solicitud; es una advertencia para que la evalúe con más
+cuidado (por ejemplo, profundizando en la entrevista).
+
+\section{Evaluar una solicitud}
+La evaluación sigue el ciclo de la figura~\ref{fig:estados}. Los controles disponibles dependen
+del estado:
+
+\subsection{Paso 1: agendar la entrevista (estado Pendiente)}
+\begin{enumerate}
+  \item En la tarjeta, sección \textbf{Agendar entrevista}, elija la \campo{Fecha y hora}
+        (obligatoria; debe ser una fecha \textbf{futura}).
+  \item Opcionalmente, escriba \campo{Observaciones}, por ejemplo
+        \emph{Entrevista virtual por videollamada}.
+  \item Pulse \boton{Agendar entrevista}. Verá \mensaje{Entrevista agendada.} y la solicitud
+        pasa a \insignia{info!80!black}{En entrevista}.
+\end{enumerate}
+
+El adoptante verá la fecha y sus observaciones en su pestaña \seccion{Mis Solicitudes}.
+
+\subsection{Paso 2: decisión final (estado En entrevista)}
+\begin{enumerate}
+  \item Después de la entrevista, escriba en \campo{Observaciones del evaluador} el resultado,
+        los acuerdos o el motivo de la decisión. El adoptante podrá leerlas.
+  \item Pulse \boton{Aprobar Adopción} o \botonsec{Rechazar Solicitud}.
+  \item Se abre una ventana de confirmación que resume la acción. Pulse
+        \boton{Sí, aprobar adopción} o \boton{Sí, rechazar} para confirmar, o \botonsec{Cancelar}
+        para volver.
+\end{enumerate}
+
+\captura{confirmar-aprobacion}{Confirmación antes de aprobar una adopción.}
+
+Al \textbf{aprobar}:
+\begin{itemize}
+  \item la mascota pasa a \insignia{oscuro}{Adoptada} y deja de aparecer en el catálogo;
+  \item las demás solicitudes abiertas (\emph{Pendiente} o \emph{En entrevista}) de esa mascota
+        se \textbf{rechazan automáticamente}; el aviso indica cuántas fueron.
+\end{itemize}
+
+\subsection{Estados finales}
+Una solicitud \insignia{exito}{Aprobada} o \insignia{peligro}{Rechazada} queda
+\textbf{cerrada}: no muestra controles y aparece el texto
+\mensaje{Estado final: \ldots{} La solicitud está cerrada y no admite cambios.}
+
+\begin{importante}[Las decisiones no se pueden deshacer]
+No es posible volver a un estado anterior ni modificar una solicitud aprobada o rechazada.
+Revise bien antes de confirmar.
+\end{importante}
+
+\begin{nota}
+Solo quien publicó la mascota puede evaluar sus solicitudes. Si otra persona intenta hacerlo,
+la aplicación lo impide.
+\end{nota}
+
+% =====================================================================
+\chapter{Guía del Refugio: Formularios de preguntas}\label{cap:formularios}
+% =====================================================================
+
+Los refugios pueden definir \textbf{preguntas abiertas} que el adoptante debe responder al
+solicitar una mascota. Se administran en \seccion{Panel Publicador} \(\rightarrow\)
+\seccion{Mis Formularios}. La pantalla tiene dos partes: a un lado el listado de formularios
+creados y al otro el recuadro \textbf{Nuevo formulario}.
+
+\captura{formularios}{Sub-pestaña Mis Formularios.}
+
+\section{Tipos de formulario}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+\textbf{Tipo} & \textbf{Cuándo se usa} \\
+\midrule
+\textbf{General} & Aplica a \textbf{todas} las mascotas del refugio que no tengan un formulario propio. \\
+\textbf{Específico} & Aplica solo a \textbf{una mascota}. Tiene prioridad sobre el general: si una mascota tiene formulario específico, el adoptante responde ese y no el general. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{nota}[Formulario vigente]
+Si crea otro formulario para el mismo alcance (otro general, u otro para la misma mascota),
+\textbf{el más reciente reemplaza al anterior}. En el listado, el que se está usando aparece como
+\insignia{exito}{Vigente} y los anteriores como \textbf{Reemplazado}, en un tono más tenue.
+Los formularios no se editan ni se eliminan: para cambiar las preguntas, cree uno nuevo.
+\end{nota}
+
+\section{Crear un formulario general}
+\begin{enumerate}
+  \item En \textbf{Aplica a}, deje marcado \emph{General (todas mis mascotas)}.
+  \item Escriba la primera pregunta en el campo \emph{Escribe una pregunta abierta}.
+  \item Pulse \botonsec{Agregar pregunta} para añadir más filas. Para quitar una pregunta use
+        el botón de la papelera de esa fila (siempre debe quedar al menos una).
+  \item Pulse \boton{Guardar formulario}. Verá \mensaje{Formulario general guardado.}
+\end{enumerate}
+
+\section{Crear un formulario específico para una mascota}
+Es útil, por ejemplo, para mascotas con condiciones especiales que requieren preguntas propias.
+\begin{enumerate}
+  \item En \textbf{Aplica a}, marque \emph{Una mascota específica}.
+  \item En \campo{Mascota}, elija una de sus mascotas \textbf{disponibles}.
+  \item Decida si desea incluir las preguntas del formulario general (ver la sección siguiente).
+  \item Escriba las preguntas de esa mascota y pulse \boton{Guardar formulario}. Verá
+        \mensaje{Formulario específico guardado.}
+\end{enumerate}
+
+\section{Incluir las preguntas del formulario general}
+Al crear un formulario específico no es necesario volver a escribir las preguntas del general.
+Debajo del selector de mascota está el interruptor
+\campo{Incluir las preguntas del formulario general}:
+
+\begin{enumerate}
+  \item Active el interruptor. Aparece un recuadro con las preguntas generales que se incluirán
+        (\mensaje{Se incluirán estas n preguntas generales:}), solo para consulta.
+  \item El título de la lista de preguntas cambia a \textbf{Preguntas adicionales para esta mascota}.
+        Escriba ahí únicamente las preguntas propias de esa mascota.
+  \item Pulse \boton{Guardar formulario}. Verá
+        \mensaje{Formulario específico guardado con las preguntas generales.}
+\end{enumerate}
+
+\captura{formulario-incluir-generales}{Formulario específico con el interruptor para incluir las preguntas generales activado.}
+
+El formulario guardado contiene primero las preguntas generales y después las adicionales.
+En el listado se identifica con la etiqueta \insignia{info!80!black}{+ Preguntas generales}.
+
+\begin{importante}[Las preguntas generales se copian al guardar]
+Las preguntas generales se \textbf{copian} en el momento de guardar el formulario específico.
+Si más adelante crea un nuevo formulario general, los formularios específicos ya creados
+\textbf{no se actualizan}. Para que una mascota use las nuevas preguntas generales, vuelva a crear
+su formulario específico con el interruptor activado.
+\end{importante}
+
+Detalles a tener en cuenta:
+\begin{itemize}
+  \item Si aún no tiene formulario general, el interruptor está desactivado y aparece
+        \mensaje{Aún no tienes un formulario general; crea uno para poder incluir sus preguntas.}
+  \item Si una pregunta adicional es igual a una general (sin importar mayúsculas), se guarda
+        una sola vez.
+  \item Debe escribir al menos una pregunta adicional.
+\end{itemize}
+
+\section{Reglas de las preguntas}
+\begin{itemize}
+  \item Máximo \textbf{30 preguntas} por formulario, incluidas las generales cuando se incluyen.
+  \item Máximo \textbf{500 caracteres} por pregunta.
+  \item Ninguna pregunta puede estar vacía.
+  \item No se permiten preguntas repetidas en el mismo formulario
+        (\mensaje{La pregunta ``\ldots'' está repetida.}).
+\end{itemize}
+
+\section{Qué formulario responde el adoptante}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}X X@{}}
+\toprule
+\textbf{Situación de la mascota} & \textbf{Formulario que responde el adoptante} \\
+\midrule
+Tiene formulario específico & El específico más reciente (con las generales incluidas, si se activó el interruptor). \\
+No tiene específico, pero el refugio tiene general & El general más reciente. \\
+No hay ningún formulario & Ninguno: la solicitud se envía directamente. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{consejo}
+Las respuestas quedan guardadas junto con el texto de cada pregunta en el momento de la solicitud.
+Cambiar un formulario después no altera las respuestas de solicitudes ya enviadas.
+\end{consejo}
+
+% =====================================================================
+\chapter{Mensajes frecuentes y solución de problemas}
+% =====================================================================
+
+\section{Mensajes de la aplicación}
+\begin{longtable}{@{}p{0.45\textwidth} p{0.5\textwidth}@{}}
+\toprule
+\textbf{Mensaje} & \textbf{Qué hacer} \\
+\midrule
+\endhead
+\mensaje{Correo o contraseña incorrectos.} & Verifique el correo y la contraseña (distingue mayúsculas y minúsculas). \\
+\mensaje{El correo ya esta registrado.} & Ya existe una cuenta con ese correo: inicie sesión o use otro correo. \\
+\mensaje{La 'password' debe tener al menos 8 caracteres.} & Use una contraseña más larga. \\
+\mensaje{El 'whatsapp' es obligatorio para el rol Rescatista.} & Escriba un número de WhatsApp válido. \\
+\mensaje{Formato no permitido. Usa PDF, PNG o JPG.} & Convierta el documento a uno de esos formatos. \\
+\mensaje{El archivo supera 5 MB.} / \mensaje{La foto supera 5 MB.} & Reduzca el tamaño del archivo (por ejemplo, comprimiendo la imagen). \\
+\mensaje{Tu sesión expiró. Inicia sesión nuevamente.} & Vuelva a ingresar con su correo y contraseña. \\
+\mensaje{Debe completar los requisitos minimos \ldots} & Su registro de adoptante está incompleto; no puede solicitar. \\
+\mensaje{Ya existe una solicitud suya para esta mascota.} & Solo se permite una solicitud por mascota. Revise su estado en \seccion{Mis Solicitudes}. \\
+\mensaje{La mascota ya no esta disponible.} & Otra persona la adoptó. Busque otra mascota en el catálogo. \\
+\mensaje{Falta responder la pregunta n: \ldots} & Responda todas las preguntas del formulario. \\
+\mensaje{Indica una fecha y hora futura.} & La entrevista debe agendarse en el futuro. \\
+\mensaje{\ldots{} transicion no permitida \ldots} & La solicitud ya cambió de estado (por ejemplo, desde otra pestaña). Actualice la página. \\
+\mensaje{Aun no tiene un formulario general cuyas preguntas incluir \ldots} & Cree primero un formulario general o desactive el interruptor. \\
+\mensaje{Con las preguntas generales el formulario tendría n preguntas; el máximo es 30.} & Reduzca las preguntas adicionales. \\
+\mensaje{Error interno del servidor.} & Problema del sistema. Intente de nuevo y, si persiste, contacte al administrador. \\
+\bottomrule
+\end{longtable}
+
+\section{Preguntas frecuentes}
+
+\textbf{No veo el botón Solicitar Adopción activo.}\\
+Lea el mensaje junto al botón: puede que no haya iniciado sesión, que su cuenta no sea de
+Adoptante, que su registro esté incompleto o que la mascota ya haya sido adoptada.
+
+\textbf{¿Puedo cancelar una solicitud que ya envié?}\\
+No. En esta versión el adoptante no puede cancelar ni modificar una solicitud; el publicador la
+evaluará y la cerrará.
+
+\textbf{¿Puedo solicitar varias mascotas a la vez?}\\
+Sí, puede enviar solicitudes para distintas mascotas, pero solo una por cada mascota.
+
+\textbf{¿Por qué ya no aparece una mascota en el catálogo?}\\
+Porque fue adoptada: el catálogo solo muestra mascotas disponibles.
+
+\textbf{Soy refugio y no veo la sub-pestaña Mis Formularios.}\\
+Esa sub-pestaña es exclusiva del rol Refugio. Los rescatistas reciben notas de interés en lugar de formularios.
+
+\textbf{Cambié mi formulario general, pero una mascota sigue mostrando las preguntas anteriores.}\\
+Esa mascota tiene un formulario específico, que tiene prioridad. Si lo creó con las preguntas
+generales incluidas, estas se copiaron en ese momento: vuelva a crear el formulario específico.
+
+\textbf{No encuentro una mascota en la lista para crear su formulario específico.}\\
+Solo aparecen sus mascotas \emph{Disponibles}. Si acaba de publicarla, aparece automáticamente;
+si no, actualice la página.
+
+\textbf{La aplicación se ve sin colores ni formato.}\\
+Revise su conexión a internet y vuelva a cargar la página.
+
+% =====================================================================
+\chapter*{Glosario}
+\addcontentsline{toc}{chapter}{Glosario}
+% =====================================================================
+\begin{description}[style=nextline,leftmargin=0.6cm]
+  \item[Adoptante] Persona que busca adoptar una mascota y envía solicitudes.
+  \item[Alerta RF-04] Advertencia que ve el evaluador cuando el adoptante registra devoluciones previas de mascotas.
+  \item[Catálogo] Listado público de mascotas disponibles para adopción.
+  \item[Condiciones especiales] Necesidades particulares de una mascota (salud, dieta, movilidad, etc.).
+  \item[Estado final] Estado de una solicitud que ya no admite cambios: Aprobada o Rechazada.
+  \item[Ficha] Ventana con la información completa de una mascota y de su publicador.
+  \item[Formulario general] Preguntas de un refugio que aplican a todas sus mascotas.
+  \item[Formulario específico] Preguntas de un refugio para una sola mascota; tiene prioridad sobre el general.
+  \item[Formulario vigente] El formulario más reciente de un alcance; es el que responden los adoptantes.
+  \item[Nota de interés] Texto que el adoptante escribe al solicitar una mascota publicada por un rescatista.
+  \item[Panel Publicador] Sección de refugios y rescatistas para publicar mascotas, administrar formularios y evaluar solicitudes.
+  \item[Publicador] Refugio o rescatista que publicó una mascota.
+  \item[Refugio] Organización que publica mascotas y puede definir formularios de preguntas.
+  \item[Registro completo] Cuenta con ambos documentos adjuntos y todas las preguntas de compromiso respondidas.
+  \item[Rescatista] Persona independiente que rescata mascotas y las da en adopción; se contacta por WhatsApp.
+  \item[Solicitud de adopción] Petición formal de un adoptante para adoptar una mascota.
+\end{description}
+
+\end{document}
