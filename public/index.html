@@ -239,10 +239,20 @@
                   <option value="">Selecciona una mascota disponible</option>
                 </select>
                 <div class="invalid-feedback">Selecciona una de tus mascotas.</div>
+
+                <div class="form-check form-switch mt-3">
+                  <input class="form-check-input" type="checkbox" role="switch" id="form-incluir-generales"
+                         aria-controls="form-generales-vista" aria-describedby="form-incluir-generales-ayuda">
+                  <label class="form-check-label" for="form-incluir-generales">Incluir las preguntas del formulario general</label>
+                </div>
+                <p class="form-text mb-0" id="form-incluir-generales-ayuda">
+                  Al guardar, las preguntas de tu formulario general vigente se agregan al inicio; abajo solo escribe las preguntas propias de esta mascota.
+                </p>
+                <div class="d-none mt-2 p-2 rounded border bg-body-tertiary small" id="form-generales-vista" aria-live="polite"></div>
               </div>
 
               <div class="mb-2">
-                <span class="form-label small fw-semibold d-block mb-1">Preguntas abiertas</span>
+                <span class="form-label small fw-semibold d-block mb-1" id="form-preguntas-titulo">Preguntas abiertas</span>
                 <ol class="lista-preguntas vstack gap-2 ps-0 mb-2" id="form-preguntas"></ol>
                 <button type="button" class="btn btn-outline-primary btn-sm" id="btn-agregar-pregunta">
                   <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Agregar pregunta

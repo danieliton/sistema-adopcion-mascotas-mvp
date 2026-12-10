@@ -120,13 +120,18 @@ CREATE INDEX idx_mascotas_filtros ON mascotas (especie_raza, edad, tamano);
 -- 4. FORMULARIOS_REFUGIO (preguntas abiertas dinamicas)
 --    id_mascota NULL  -> formulario general del refugio
 --    id_mascota <> NULL -> formulario especifico de esa mascota
+--    incluye_preguntas_generales = TRUE -> formulario especifico al que, al
+--      crearlo, se le copiaron al inicio las preguntas del general vigente
+--      (solo aplica a especificos; lo valida FormularioController, porque
+--      MySQL no permite CHECK sobre id_mascota al tener FK con CASCADE)
 -- ---------------------------------------------------------------------
 CREATE TABLE formularios_refugio (
-  id_formulario   INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  id_refugio      INT UNSIGNED NOT NULL,
-  id_mascota      INT UNSIGNED NULL,
-  preguntas_json  JSON NOT NULL,
-  fecha_creacion  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id_formulario                INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  id_refugio                   INT UNSIGNED NOT NULL,
+  id_mascota                   INT UNSIGNED NULL,
+  preguntas_json               JSON NOT NULL,
+  incluye_preguntas_generales  BOOLEAN NOT NULL DEFAULT FALSE,
+  fecha_creacion               DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
   CONSTRAINT pk_formularios_refugio PRIMARY KEY (id_formulario),
 

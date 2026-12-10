@@ -12,6 +12,7 @@ function aFormulario(fila) {
     alcance: fila.id_mascota === null ? 'general' : 'mascota',
     ...(fila.mascota_nombre !== undefined ? { mascotaNombre: fila.mascota_nombre } : {}),
     preguntas: fila.preguntas_json,
+    incluyePreguntasGenerales: Boolean(fila.incluye_preguntas_generales),
     fechaCreacion: fila.fecha_creacion ?? null,
   };
 }
@@ -29,6 +30,18 @@ class FormularioDAO {
         ORDER BY (id_mascota IS NULL) ASC, id_formulario DESC
         LIMIT 1`,
       [idRefugio, idMascota]
+    );
+    return aFormulario(filas[0]);
+  }
+
+  /** Formulario general vigente (el mas reciente sin mascota) del refugio, o null. */
+  static async obtenerGeneralVigente(idRefugio, conn = pool) {
+    const [filas] = await conn.execute(
+      `SELECT * FROM formularios_refugio
+        WHERE id_refugio = ? AND id_mascota IS NULL
+        ORDER BY id_formulario DESC
+        LIMIT 1`,
+      [idRefugio]
     );
     return aFormulario(filas[0]);
   }
@@ -56,10 +69,12 @@ class FormularioDAO {
     return filas.map(aFormulario);
   }
 
-  static async crear({ idRefugio, idMascota = null, preguntas }, conn = pool) {
+  static async crear({ idRefugio, idMascota = null, preguntas, incluyePreguntasGenerales = false }, conn = pool) {
     const [res] = await conn.execute(
-      'INSERT INTO formularios_refugio (id_refugio, id_mascota, preguntas_json) VALUES (?, ?, ?)',
-      [idRefugio, idMascota, JSON.stringify(preguntas)]
+      `INSERT INTO formularios_refugio
+         (id_refugio, id_mascota, preguntas_json, incluye_preguntas_generales)
+       VALUES (?, ?, ?, ?)`,
+      [idRefugio, idMascota, JSON.stringify(preguntas), incluyePreguntasGenerales ? 1 : 0]
     );
     return res.insertId;
   }
